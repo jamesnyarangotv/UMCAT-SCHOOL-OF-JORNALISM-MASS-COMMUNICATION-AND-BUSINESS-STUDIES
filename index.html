@@ -3,437 +3,370 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10264b">
-<title>UMCAT | Student Portal</title>
-
+<title>UMCAT | Academic Management System</title>
 <style>
 :root {
-  --maroon:#711522;
-  --navy:#10264b;
-  --gold:#c8a34a;
-  --bg:#f3f5f9;
-  --white:#ffffff;
+  --navy:#102b50;
+  --blue:#174a80;
+  --gold:#c69b42;
+  --light:#f3f6fa;
+  --white:#fff;
+  --text:#243247;
+  --muted:#738096;
+  --border:#dfe6ef;
+  --red:#a52a2a;
 }
-* {
-  box-sizing:border-box;
-  margin:0;
-  padding:0;
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--text)}
+header{background:var(--navy);color:white;padding:22px 30px;border-bottom:4px solid var(--gold)}
+.brand{font-size:23px;font-weight:800;letter-spacing:1px}
+.subtitle{font-size:12px;margin-top:6px;letter-spacing:1px;color:#e4d2a5}
+nav{background:#fff;display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--border)}
+nav button{border:0;background:transparent;padding:12px 15px;font-weight:bold;color:var(--navy);cursor:pointer}
+nav button.active,nav button:hover{background:var(--navy);color:white;border-radius:4px}
+main{max-width:1400px;margin:25px auto;padding:0 20px}
+.page{display:none}
+.page.active{display:block}
+.heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
+h2{color:var(--navy);margin:0 0 8px}
+.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:20px 0}
+.card{background:white;padding:22px;border:1px solid var(--border);border-radius:7px;box-shadow:0 2px 8px #102b500b}
+.card .number{font-size:30px;font-weight:bold;color:var(--navy);margin-top:12px}
+.panel{background:white;border:1px solid var(--border);border-radius:7px;padding:22px;margin-bottom:20px}
+label{display:block;font-size:13px;font-weight:bold;color:var(--navy);margin:12px 0 6px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:4px;font-size:14px;background:white}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.btn{padding:12px 18px;border:0;border-radius:4px;background:var(--navy);color:white;font-weight:bold;cursor:pointer;margin-top:15px}
+.btn.gold{background:var(--gold);color:#17243a}
+.btn.danger{background:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}
+th{background:#edf2f8;color:var(--navy)}
+.tablewrap{overflow-x:auto}
+.status{padding:5px 9px;background:#e9f5eb;color:#216333;border-radius:3px}
+.error{color:#a52a2a;margin-top:12px}
+.success{color:#216333;margin-top:12px}
+#message{margin-top:12px;font-size:14px}
+#transcript{background:white;padding:35px;max-width:900px;margin:auto}
+.transcript-head{text-align:center;border-bottom:3px double var(--navy);padding-bottom:20px}
+.transcript-head h1{color:var(--navy);font-size:23px}
+.transcript-head p{margin:5px;font-size:12px}
+.seal{width:75px;height:75px;border:2px solid var(--gold);border-radius:50%;margin:auto auto 12px;display:grid;place-items:center;font-weight:bold;color:var(--navy)}
+.student-photo{width:95px;height:110px;object-fit:cover;border:1px solid #ccc}
+footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
+@media print{
+body{background:white}
+header,nav,.no-print,footer{display:none!important}
+main{margin:0;padding:0;max-width:none}
+.page{display:none!important}
+#transcriptPage{display:block!important}
+#transcript{padding:15px;max-width:none}
 }
-body {
-  font-family:Arial,sans-serif;
-  background:var(--bg);
-  color:#263247;
-}
-header {
-  background:var(--navy);
-  color:white;
-  padding:22px 30px;
-  border-bottom:4px solid var(--gold);
-}
-header h1 {font-size:27px}
-header p {font-size:12px;margin-top:6px;color:#ddd}
-.container {
-  max-width:1150px;
-  margin:30px auto;
-  padding:0 18px;
-}
-.login-box {
-  max-width:430px;
-  margin:65px auto;
-  background:white;
-  padding:32px;
-  border-radius:10px;
-  box-shadow:0 4px 20px rgba(0,0,0,.07);
-}
-.login-box h2 {
-  color:var(--navy);
-  margin-bottom:10px;
-}
-.login-box p {
-  color:#777;
-  font-size:13px;
-  margin-bottom:24px;
-}
-input {
-  width:100%;
-  padding:14px;
-  border:1px solid #ddd;
-  border-radius:5px;
-  margin:9px 0 17px;
-  font-size:14px;
-}
-label {
-  font-size:13px;
-  font-weight:bold;
-}
-button {
-  border:0;
-  padding:13px 18px;
-  border-radius:5px;
-  background:var(--maroon);
-  color:white;
-  cursor:pointer;
-  font-weight:bold;
-}
-button:hover {background:#4d0c18}
-.full {width:100%}
-#portal {display:none}
-.welcome {
-  background:linear-gradient(110deg,var(--maroon),var(--navy));
-  color:white;
-  padding:28px;
-  border-radius:9px;
-  margin-bottom:24px;
-}
-.welcome h2 {font-size:24px}
-.welcome p {margin-top:9px;font-size:13px;color:#eee}
-.menu {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:16px;
-  margin-bottom:25px;
-}
-.menu button {
-  background:white;
-  color:var(--navy);
-  border:1px solid #e2e5eb;
-  padding:25px 12px;
-  text-align:left;
-  min-height:115px;
-}
-.menu button strong {
-  display:block;
-  font-size:17px;
-  margin-bottom:9px;
-  color:var(--maroon);
-}
-.menu button span {font-size:12px;color:#777}
-.menu button.active {
-  border:2px solid var(--gold);
-  background:#fffaf0;
-}
-.panel {
-  background:white;
-  border-radius:9px;
-  padding:24px;
-  margin-bottom:22px;
-  border:1px solid #e5e7eb;
-}
-.panel h2 {
-  color:var(--navy);
-  font-size:19px;
-  margin-bottom:18px;
-}
-.panel p {
-  font-size:14px;
-  color:#687386;
-  line-height:1.7;
-}
-table {
-  width:100%;
-  border-collapse:collapse;
-  margin-top:15px;
-}
-th,td {
-  padding:13px;
-  text-align:left;
-  border-bottom:1px solid #eee;
-  font-size:13px;
-}
-th {background:#f3f5f9;color:var(--navy)}
-.document-actions {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-top:20px;
-}
-.secondary {background:var(--navy)}
-.notice {
-  background:#fff7e8;
-  border-left:4px solid var(--gold);
-  padding:14px;
-  margin-top:15px;
-  font-size:13px;
-  line-height:1.6;
-}
-.hidden {display:none}
-.logout {
-  float:right;
-  background:#fff;
-  color:var(--maroon);
-  border:1px solid #ddd;
-}
-footer {
-  text-align:center;
-  padding:25px;
-  font-size:12px;
-  color:#777;
-}
-@media(max-width:700px) {
-  header {padding:18px}
-  .menu {grid-template-columns:1fr}
-  .container {margin:18px auto}
-  .welcome {padding:21px}
-  .panel {padding:17px}
-  table {min-width:550px}
-  .table-wrap {overflow-x:auto}
-}
-@media print {
-  header, .menu, footer, .logout, .document-actions {
-    display:none!important;
-  }
-  body {background:white}
-  .container {margin:0;padding:0}
-  .panel {border:0;box-shadow:none}
-}
+@media(max-width:600px){header{padding:18px}.brand{font-size:18px}main{padding:0 10px}.panel{padding:14px}}
 </style>
 </head>
-
 <body>
 
 <header>
-  <h1>UMCAT</h1>
-  <p>SCHOOL OF JOURNALISM, MASS COMMUNICATION AND BUSINESS STUDIES</p>
-  <p>STUDENT ACADEMIC PORTAL</p>
+ <div class="brand">UMCAT</div>
+ <div class="subtitle">SCHOOL OF JOURNALISM AND MASS COMMUNICATION</div>
+ <div class="subtitle">ACADEMIC MANAGEMENT SYSTEM</div>
 </header>
 
-<!-- STUDENT LOGIN -->
+<nav class="no-print">
+ <button class="active" data-page="dashboard">Dashboard</button>
+ <button data-page="students">Students</button>
+ <button data-page="results">Results</button>
+ <button data-page="transcriptPage">Transcripts</button>
+ <button data-page="ledger">Marks Ledger</button>
+ <button data-page="settings">System</button>
+</nav>
 
-<section class="login-box" id="login">
-  <h2>Student Login</h2>
-  <p>Access your academic results, fees and timetables.</p>
+<main>
 
-  <form id="loginForm">
-    <label>Registration Number</label>
-    <input id="regNumber" type="text"
-      placeholder="Enter registration number" required>
-
-    <label>Password</label>
-    <input id="password" type="password"
-      placeholder="Enter password" required>
-
-    <button class="full" type="submit">LOGIN TO PORTAL</button>
-  </form>
-
-  <div class="notice" id="loginMessage">
-    Student accounts must be created and activated by UMCAT administration.
+<section id="dashboard" class="page active">
+ <div class="heading">
+  <div>
+   <h2>Academic Administration</h2>
+   <div class="muted">Institutional records and examination management</div>
   </div>
+  <span class="status">Academic Portal</span>
+ </div>
+ <div class="cards">
+  <div class="card">Registered Students<div class="number" id="studentCount">0</div></div>
+  <div class="card">Results Records<div class="number" id="resultCount">0</div></div>
+  <div class="card">Average Mark<div class="number" id="averageMark">—</div></div>
+  <div class="card">System Status<div class="number" style="font-size:19px">Ready</div></div>
+ </div>
+ <div class="panel">
+  <h2>Academic Management</h2>
+  <p class="muted">Use the navigation above to register students, enter examination results and prepare academic documents.</p>
+ </div>
 </section>
 
-<!-- STUDENT PORTAL -->
+<section id="students" class="page">
+ <div class="heading"><h2>Student Registration</h2></div>
+ <div class="panel">
+  <h3>Student Particulars</h3>
+  <form id="studentForm">
+   <div class="formgrid">
+    <div><label>Registration Number *</label><input id="regNo" required></div>
+    <div><label>Full Name *</label><input id="fullName" required></div>
+    <div><label>Programme *</label><input id="programme" required></div>
+    <div><label>Award</label><select id="award"><option>Diploma</option><option>Certificate</option></select></div>
+    <div><label>Academic Year</label><input id="academicYear" placeholder="2026/2027"></div>
+    <div><label>Student Email</label><input id="email" type="email"></div>
+    <div><label>Phone</label><input id="phone"></div>
+    <div><label>Photograph</label><input id="photo" type="file" accept="image/*"></div>
+   </div>
+   <button class="btn" type="submit">Register Student</button>
+  </form>
+  <div id="studentMessage"></div>
+ </div>
+ <div class="panel">
+  <h3>Registered Students</h3>
+  <div class="tablewrap">
+   <table><thead><tr><th>Registration No.</th><th>Student Name</th><th>Programme</th><th>Award</th></tr></thead><tbody id="studentRows"></tbody></table>
+  </div>
+ </div>
+</section>
 
-<main id="portal">
-<div class="container">
+<section id="results" class="page">
+ <h2>Examination Results Entry</h2>
+ <div class="panel">
+  <form id="resultForm">
+   <div class="formgrid">
+    <div><label>Registration Number *</label><input id="resultReg" required></div>
+    <div><label>Academic Year *</label><input id="resultYear" placeholder="2026/2027" required></div>
+    <div><label>Semester *</label><select id="semester"><option>Semester I</option><option>Semester II</option><option>Semester III</option></select></div>
+    <div><label>Programme *</label><input id="resultProgramme" required></div>
+    <div><label>Course Unit Code *</label><input id="unitCode" required></div>
+    <div><label>Course Unit Title *</label><input id="unitTitle" required></div>
+    <div><label>Credit Units *</label><input id="credits" type="number" min="1" max="30" required></div>
+    <div><label>Marks (0–100) *</label><input id="marks" type="number" min="0" max="100" step="0.01" required></div>
+   </div>
+   <button class="btn" type="submit">Save Result</button>
+  </form>
+  <div id="resultMessage"></div>
+ </div>
+ <div class="panel">
+  <h3>Recorded Results</h3>
+  <div class="tablewrap">
+   <table><thead><tr><th>Registration</th><th>Course Unit</th><th>Year</th><th>Semester</th><th>Marks</th><th>Grade</th><th>GP</th></tr></thead><tbody id="resultRows"></tbody></table>
+  </div>
+ </div>
+</section>
 
-  <button class="logout" onclick="logout()">LOG OUT</button>
+<section id="transcriptPage" class="page">
+ <div class="heading no-print">
+  <h2>Official Academic Transcript</h2>
+  <button class="btn gold" onclick="prepareTranscript()">Prepare Transcript</button>
+  <button class="btn" onclick="window.print()">Print Transcript</button>
+ </div>
+ <div class="panel no-print">
+  <label>Student Registration Number</label>
+  <input id="transcriptReg" placeholder="Enter registration number">
+ </div>
+ <div id="transcript">
+  <div class="transcript-head">
+   <div class="seal">UMCAT</div>
+   <h1>UMCAT</h1>
+   <p><strong>SCHOOL OF JOURNALISM AND MASS COMMUNICATION</strong></p>
+   <p>OFFICIAL ACADEMIC TRANSCRIPT</p>
+  </div>
+  <div id="transcriptContent" style="padding-top:20px">
+   <p>Enter a registration number and select Prepare Transcript.</p>
+  </div>
+ </div>
+</section>
 
-  <section class="welcome">
-    <h2>Student Dashboard</h2>
-    <p>Welcome to your UMCAT academic portal.</p>
-    <p>Registration Number: <strong id="studentReg"></strong></p>
-  </section>
+<section id="ledger" class="page">
+ <div class="heading">
+  <h2>Academic Marks Ledger</h2>
+  <button class="btn" onclick="window.print()">Print Ledger</button>
+ </div>
+ <div class="panel">
+  <label>Registration Number</label>
+  <input id="ledgerReg" placeholder="Enter registration number">
+  <button class="btn" onclick="prepareLedger()">Load Marks Ledger</button>
+  <div class="tablewrap" style="margin-top:20px">
+   <table><thead><tr><th>Course Unit</th><th>Credit Units</th><th>Marks</th><th>Grade</th><th>Grade Point</th><th>Semester</th></tr></thead><tbody id="ledgerRows"></tbody></table>
+  </div>
+ </div>
+</section>
 
-  <!-- ONLY THREE MAIN SECTIONS -->
+<section id="settings" class="page">
+ <h2>System Configuration</h2>
+ <div class="panel">
+  <h3>Appwrite Connection</h3>
+  <label>Project ID</label><input value="6b1d3fcb003bd5301f47" readonly>
+  <label>Database ID</label><input value="tablesdb" readonly>
+  <label>Students Collection</label><input value="6b1d410a00129f615a27" readonly>
+  <label>Fees Collection</label><input value="6b1d45fd003461fc704a" readonly>
+  <label>Results Collection</label><input value="6b1d48ac00126d2a64c3" readonly>
+  <p class="muted">The application requires secure server-side Appwrite access before it can save records to your live database. This frontend does not contain privileged credentials.</p>
+ </div>
+</section>
 
-  <section class="menu">
-    <button class="active" onclick="showSection('results',this)">
-      <strong>RESULTS</strong>
-      <span>Academic results, transcripts and marks ledger</span>
-    </button>
-
-    <button onclick="showSection('fees',this)">
-      <strong>FEES</strong>
-      <span>Fees statements, payments and balances</span>
-    </button>
-
-    <button onclick="showSection('timetable',this)">
-      <strong>TIMETABLE</strong>
-      <span>Class and examination schedules</span>
-    </button>
-  </section>
-
-  <!-- RESULTS -->
-
-  <section class="panel" id="results">
-    <h2>Academic Results</h2>
-    <p>View your published academic results organized by academic year and semester.</p>
-
-    <div class="notice">
-      Results will appear here after they have been entered and approved by the Academic Registrar.
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Academic Year</th>
-            <th>Semester</th>
-            <th>Course Unit</th>
-            <th>Marks</th>
-            <th>Grade</th>
-          </tr>
-        </thead>
-        <tbody id="resultsTable">
-          <tr>
-            <td colspan="5">No published results available.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="document-actions">
-      <button onclick="printDocument('transcript')">
-        PRINT TRANSCRIPT
-      </button>
-      <button class="secondary" onclick="printDocument('ledger')">
-        PRINT MARKS LEDGER
-      </button>
-    </div>
-  </section>
-
-  <!-- FEES -->
-
-  <section class="panel hidden" id="fees">
-    <h2>Student Fees Account</h2>
-    <p>Your financial statement, payments and outstanding balance will appear here.</p>
-
-    <div class="notice">
-      Fees information will be displayed after the Finance Office records your account.
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Description</th>
-            <th>Amount Paid</th>
-            <th>Balance</th>
-          </tr>
-        </thead>
-        <tbody id="feesTable">
-          <tr>
-            <td colspan="4">No fees records available.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="document-actions">
-      <button onclick="window.print()">PRINT FEES STATEMENT</button>
-    </div>
-  </section>
-
-  <!-- TIMETABLE -->
-
-  <section class="panel hidden" id="timetable">
-    <h2>Academic Timetable</h2>
-    <p>Check your class and examination schedules.</p>
-
-    <div class="notice">
-      Timetables will appear here after publication by UMCAT administration.
-    </div>
-
-    <div class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Course / Subject</th>
-            <th>Time</th>
-            <th>Venue</th>
-            <th>Type</th>
-          </tr>
-        </thead>
-        <tbody id="timetableTable">
-          <tr>
-            <td colspan="5">No timetable available.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <div class="document-actions">
-      <button onclick="window.print()">PRINT TIMETABLE</button>
-    </div>
-  </section>
-
-  <!-- CHANGE PASSWORD -->
-
-  <section class="panel">
-    <h2>Change Password</h2>
-    <p>Update your student account password.</p>
-
-    <form id="passwordForm">
-      <label>Current Password</label>
-      <input type="password" id="currentPassword" required>
-
-      <label>New Password</label>
-      <input type="password" id="newPassword" minlength="8" required>
-
-      <label>Confirm New Password</label>
-      <input type="password" id="confirmPassword" minlength="8" required>
-
-      <button type="submit">UPDATE PASSWORD</button>
-    </form>
-
-    <p id="passwordMessage"></p>
-  </section>
-
-</div>
 </main>
 
 <footer>
-  &copy; <span id="year"></span> UMCAT |
-  Student Academic Portal
+UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION<br>
+Academic Management System
 </footer>
 
 <script>
-document.getElementById("year").textContent =
-  new Date().getFullYear();
+const gradeFor = mark => {
+ if(mark >= 80) return {grade:"A",gp:5};
+ if(mark >= 75) return {grade:"B+",gp:4.5};
+ if(mark >= 70) return {grade:"B",gp:4};
+ if(mark >= 65) return {grade:"C+",gp:3.5};
+ if(mark >= 60) return {grade:"C",gp:3};
+ if(mark >= 55) return {grade:"D+",gp:2.5};
+ if(mark >= 50) return {grade:"D",gp:2};
+ return {grade:"F",gp:0};
+};
 
-function showSection(id,button) {
-  ["results","fees","timetable"].forEach(section => {
-    document.getElementById(section).classList.add("hidden");
-  });
+const students = [];
+const results = [];
 
-  document.getElementById(id).classList.remove("hidden");
-
-  document.querySelectorAll(".menu button").forEach(btn => {
-    btn.classList.remove("active");
-  });
-
+document.querySelectorAll("nav button").forEach(button=>{
+ button.addEventListener("click",()=>{
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   button.classList.add("active");
-}
-
-document.getElementById("loginForm").addEventListener("submit",function(e) {
-  e.preventDefault();
-
-  document.getElementById("loginMessage").textContent =
-    "Login is not connected yet. Please wait for UMCAT administration to configure secure student accounts.";
+  document.getElementById(button.dataset.page).classList.add("active");
+ });
 });
 
-function logout() {
-  document.getElementById("portal").style.display="none";
-  document.getElementById("login").style.display="block";
-  document.getElementById("loginForm").reset();
+function message(id,text,success=false){
+ const el=document.getElementById(id);
+ el.className=success?"success":"error";
+ el.textContent=text;
 }
 
-function printDocument(type) {
-  if(type === "transcript") {
-    window.print();
-  } else if(type === "ledger") {
-    window.print();
-  }
-}
-
-document.getElementById("passwordForm").addEventListener("submit",function(e) {
-  e.preventDefault();
-
-  document.getElementById("passwordMessage").textContent =
-    "Password changing will be activated after secure student authentication is connected.";
+document.getElementById("studentForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ const reg=document.getElementById("regNo").value.trim();
+ if(students.some(s=>s.reg===reg)){
+  message("studentMessage","This registration number already exists.");
+  return;
+ }
+ const file=document.getElementById("photo").files[0];
+ const student={
+  reg,
+  name:document.getElementById("fullName").value.trim(),
+  programme:document.getElementById("programme").value.trim(),
+  award:document.getElementById("award").value,
+  year:document.getElementById("academicYear").value,
+  email:document.getElementById("email").value,
+  phone:document.getElementById("phone").value,
+  photo:file?URL.createObjectURL(file):""
+ };
+ students.push(student);
+ renderStudents();
+ e.target.reset();
+ message("studentMessage","Student added to this browser session. Live database saving is not yet connected.",true);
 });
+
+function renderStudents(){
+ document.getElementById("studentRows").innerHTML=students.map(s=>
+ `<tr><td>${escapeHTML(s.reg)}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.programme)}</td><td>${escapeHTML(s.award)}</td></tr>`
+ ).join("");
+ document.getElementById("studentCount").textContent=students.length;
+}
+
+document.getElementById("resultForm").addEventListener("submit",e=>{
+ e.preventDefault();
+ const reg=document.getElementById("resultReg").value.trim();
+ const mark=Number(document.getElementById("marks").value);
+ const credits=Number(document.getElementById("credits").value);
+ if(mark<0||mark>100||credits<1){
+  message("resultMessage","Check the marks and credit units.");
+  return;
+ }
+ const grade=gradeFor(mark);
+ results.push({
+  reg,year:document.getElementById("resultYear").value,
+  semester:document.getElementById("semester").value,
+  programme:document.getElementById("resultProgramme").value,
+  code:document.getElementById("unitCode").value,
+  unit:document.getElementById("unitTitle").value,
+  credits,mark,grade:grade.grade,gp:grade.gp
+ });
+ renderResults();
+ e.target.reset();
+ message("resultMessage","Result added to this browser session. Live database saving is not yet connected.",true);
+});
+
+function renderResults(){
+ document.getElementById("resultRows").innerHTML=results.map(r=>
+ `<tr><td>${escapeHTML(r.reg)}</td><td>${escapeHTML(r.unit)}</td><td>${escapeHTML(r.year)}</td><td>${escapeHTML(r.semester)}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td></tr>`
+ ).join("");
+ document.getElementById("resultCount").textContent=results.length;
+ document.getElementById("averageMark").textContent=results.length?
+ (results.reduce((a,r)=>a+r.mark,0)/results.length).toFixed(2)+"%":"—";
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,c=>({
+ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function weightedCGPA(records){
+ const credits=records.reduce((a,r)=>a+r.credits,0);
+ if(!credits)return 0;
+ return records.reduce((a,r)=>a+r.gp*r.credits,0)/credits;
+}
+
+function prepareTranscript(){
+ const reg=document.getElementById("transcriptReg").value.trim();
+ const s=students.find(x=>x.reg===reg);
+ const data=results.filter(x=>x.reg===reg);
+ const out=document.getElementById("transcriptContent");
+ if(!s){out.textContent="Student not found in the current browser session.";return;}
+ if(!data.length){out.textContent="No examination results are recorded for this student.";return;}
+ const cgpa=weightedCGPA(data);
+ const distinction=s.award==="Diploma"?cgpa>=4.40:cgpa>=4.30;
+ const grouped={};
+ data.forEach(r=>{
+  const key=r.year+" — "+r.semester;
+  (grouped[key]??=[]).push(r);
+ });
+ let html=`<h3>STUDENT PARTICULARS</h3>
+ <p><strong>Name:</strong> ${escapeHTML(s.name)}</p>
+ <p><strong>Registration Number:</strong> ${escapeHTML(s.reg)}</p>
+ <p><strong>Programme:</strong> ${escapeHTML(s.programme)}</p>
+ <p><strong>Award:</strong> ${escapeHTML(s.award)}</p>
+ <p><strong>Academic Year:</strong> ${escapeHTML(s.year)}</p>
+ <h3>ACADEMIC PERFORMANCE</h3>`;
+ for(const [period,records] of Object.entries(grouped)){
+  html+=`<h4>${escapeHTML(period)}</h4><table><thead><tr><th>Code</th><th>Course Unit</th><th>CU</th><th>Marks</th><th>Grade</th><th>GP</th></tr></thead><tbody>`;
+  records.forEach(r=>{
+   html+=`<tr><td>${escapeHTML(r.code)}</td><td>${escapeHTML(r.unit)}</td><td>${r.credits}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td></tr>`;
+  });
+  html+="</tbody></table>";
+ }
+ html+=`<h3>OVERALL ACADEMIC SUMMARY</h3>
+ <p><strong>CGPA:</strong> ${cgpa.toFixed(2)}</p>
+ <p><strong>Classification:</strong> ${distinction?"DISTINCTION":"Classification pending institutional regulations"}</p>
+ <p style="margin-top:60px">__________________________ &nbsp;&nbsp;&nbsp; __________________________</p>
+ <p>Academic Registrar &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Official Stamp</p>
+ <p style="font-size:11px;margin-top:35px">This is a preliminary system-generated statement. It becomes an official transcript only after institutional verification and authorization.</p>`;
+ out.innerHTML=html;
+}
+
+function prepareLedger(){
+ const reg=document.getElementById("ledgerReg").value.trim();
+ const data=results.filter(r=>r.reg===reg);
+ document.getElementById("ledgerRows").innerHTML=data.map(r=>
+ `<tr><td>${escapeHTML(r.code)} — ${escapeHTML(r.unit)}</td><td>${r.credits}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td><td>${escapeHTML(r.semester)}</td></tr>`
+ ).join("");
+ if(!data.length) document.getElementById("ledgerRows").innerHTML="<tr><td colspan='6'>No results found in this browser session.</td></tr>";
+}
 </script>
-
 </body>
 </html>
