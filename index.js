@@ -3,10 +3,47 @@ const sdk = require("node-appwrite");
 // ============================================================
 // UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION
 // ACADEMIC ADMINISTRATION BACKEND
-// FINAL CONSOLIDATED VERSION 5.0.0
+// FINAL CONSOLIDATED BACKEND VERSION 5.0.0
 // ============================================================
 
-// APPWRITE CONNECTION
+// 1. INSTITUTION CONFIGURATION
+
+const INSTITUTION =
+  "UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION";
+
+const SERVICE = "UMCAT-ACADEMIC-BACKEND";
+const VERSION = "5.0.0";
+
+const ALLOWED_ORIGIN =
+  "https://jamesnyarangotv.github.io";
+
+// 2. APPWRITE DATABASE CONFIGURATION
+
+const DATABASE_ID =
+  process.env.APPWRITE_DATABASE_ID ||
+  "6b1d40cc0006ad40a853";
+
+const COLLECTIONS = {
+  students: "6b1d410a00129f615a27",
+  fees: "6b1d45fd003461fc704a",
+  results: "6b1d48ac00126d2a64c3"
+};
+
+// 3. ADMINISTRATOR CONFIGURATION
+
+const DEFAULT_ADMIN_ID =
+  "6b1d864e000a59461835";
+
+const ADMIN_IDS = [
+  DEFAULT_ADMIN_ID,
+  ...(process.env.APPWRITE_ADMIN_USER_ID || "").split(","),
+  ...(process.env.ADMIN_USER_IDS || "").split(",")
+]
+  .map(id => id.trim())
+  .filter(Boolean);
+
+// 4. APPWRITE CONNECTION
+
 const client = new sdk.Client()
   .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
   .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
@@ -14,26 +51,8 @@ const client = new sdk.Client()
 
 const databases = new sdk.Databases(client);
 
-// INSTITUTION
-const INSTITUTION =
-  "UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION";
-
-// DATABASE
-const DATABASE_ID = process.env.APPWRITE_DATABASE_ID;
-
-// EXISTING COLLECTION IDS
-const COLLECTIONS = {
-  students: "6b1d410a00129f615a27",
-  fees: "6b1d45fd003461fc704a",
-  results: "6b1d48ac00126d2a64c3"
-};
-
-// GITHUB PAGES ORIGIN
-const ALLOWED_ORIGIN =
-  "https://jamesnyarangotv.github.io";
-
 // ============================================================
-// RESPONSE HELPERS
+// MAIN FUNCTION
 // ============================================================
 
 module.exports = async ({ req, res, log, error }) => {
@@ -41,33 +60,44 @@ module.exports = async ({ req, res, log, error }) => {
   const origin = req.headers.origin || "";
 
   const corsHeaders = {
-    "Access-Control-Allow-Origin":
-      origin === ALLOWED_ORIGIN ? origin : ALLOWED_ORIGIN,
+    "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
     "Access-Control-Allow-Methods":
       "GET, POST, PATCH, PUT, DELETE, OPTIONS",
     "Access-Control-Allow-Headers":
       "Content-Type, X-Appwrite-User-JWT",
     "Access-Control-Max-Age": "86400",
-    "Vary": "Origin"
+    "Access-Control-Allow-Credentials": "true",
+    "Vary": "Origin",
+    "Cache-Control": "no-store"
   };
 
-  const send = (data, status = 200) =>
-    res.json(data, status, corsHeaders);
+  const json = (data, status = 200) => {
+    return res.json(data, status, corsHeaders);
+  };
 
-  const fail = (message, status = 400) =>
-    send({
+  const fail = (message, status = 400) => {
+    return json({
       success: false,
       message
     }, status);
+  };
 
   try {
 
     // ========================================================
-    // CORS PREFLIGHT
+    // CORS
     // ========================================================
 
     if (req.method.toUpperCase() === "OPTIONS") {
+      if (origin && origin !== ALLOWED_ORIGIN) {
+        return res.send("", 403, corsHeaders);
+      }
+
       return res.send("", 204, corsHeaders);
+    }
+
+    if (origin && origin !== ALLOWED_ORIGIN) {
+      return fail("Origin not permitted.", 403);
     }
 
     // ========================================================
@@ -78,12 +108,12 @@ module.exports = async ({ req, res, log, error }) => {
       req.path === "/" ||
       req.path === "/health"
     ) {
-      return send({
+      return json({
         success: true,
         institution: INSTITUTION,
-        service: "UMCAT-ACADEMIC-BACKEND",
+        service: SERVICE,
         status: "online",
-        version: "5.0.0",
+        version: VERSION,
         modules: [
           "Administrator Authentication",
           "Student Management",
@@ -96,17 +126,17 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     // ========================================================
-    // CONFIGURATION CHECK
+    // CONFIGURATION VALIDATION
     // ========================================================
 
     if (
-      !DATABASE_ID ||
-      !process.env.APPWRITE_API_KEY ||
       !process.env.APPWRITE_FUNCTION_API_ENDPOINT ||
-      !process.env.APPWRITE_FUNCTION_PROJECT_ID
+      !process.env.APPWRITE_FUNCTION_PROJECT_ID ||
+      !process.env.APPWRITE_API_KEY ||
+      !DATABASE_ID
     ) {
       return fail(
-        "Appwrite backend configuration is incomplete.",
+        "Appwrite environment configuration is incomplete.",
         500
       );
     }
@@ -126,21 +156,19 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     const authClient = new sdk.Client()
-      .setEndpoint(process.env.APPWRITE_FUNCTION_API_ENDPOINT)
-      .setProject(process.env.APPWRITE_FUNCTION_PROJECT_ID)
+      .setEndpoint(
+        process.env.APPWRITE_FUNCTION_API_ENDPOINT
+      )
+      .setProject(
+        process.env.APPWRITE_FUNCTION_PROJECT_ID
+      )
       .setJWT(jwt);
 
     const account = new sdk.Account(authClient);
+
     const user = await account.get();
 
-    const allowedAdminIds = [
-      process.env.APPWRITE_ADMIN_USER_ID,
-      ...(process.env.ADMIN_USER_IDS || "").split(",")
-    ]
-      .map(id => (id || "").trim())
-      .filter(Boolean);
-
-    if (!allowedAdminIds.includes(user.$id)) {
+    if (!ADMIN_IDS.includes(user.$id)) {
       return fail(
         "Administrator access denied.",
         403
@@ -148,31 +176,44 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     // ========================================================
-    // REQUEST HELPERS
+    // REQUEST INFORMATION
     // ========================================================
 
     const method = req.method.toUpperCase();
 
-    const path = (req.path || "/")
-      .replace(/\/+$/, "") || "/";
+    const path =
+      (req.path || "/").replace(/\/+$/, "") || "/";
 
     const body = req.bodyJson || {};
-
     const query = req.query || {};
+
+    if (
+      !body ||
+      typeof body !== "object" ||
+      Array.isArray(body)
+    ) {
+      return fail("Invalid request body.");
+    }
 
     const getId = () => {
       const parts = path.split("/");
-      return parts[parts.length - 1];
+      return decodeURIComponent(parts[parts.length - 1]);
     };
 
-    const isCollectionRoute = (name) =>
+    const isCollectionRoute = name =>
       path === `/admin/${name}`;
 
-    const isItemRoute = (name) =>
+    const isItemRoute = name =>
       path.startsWith(`/admin/${name}/`) &&
-      getId() !== name;
+      path.split("/").length === 4 &&
+      Boolean(getId());
 
-    const listRecords = async (collectionId) => {
+    // ========================================================
+    // DATABASE HELPERS
+    // ========================================================
+
+    const listRecords = async collectionId => {
+
       const result = await databases.listDocuments(
         DATABASE_ID,
         collectionId,
@@ -188,6 +229,7 @@ module.exports = async ({ req, res, log, error }) => {
       collectionId,
       data
     ) => {
+
       return await databases.createDocument(
         DATABASE_ID,
         collectionId,
@@ -196,11 +238,24 @@ module.exports = async ({ req, res, log, error }) => {
       );
     };
 
+    const getRecord = async (
+      collectionId,
+      id
+    ) => {
+
+      return await databases.getDocument(
+        DATABASE_ID,
+        collectionId,
+        id
+      );
+    };
+
     const updateRecord = async (
       collectionId,
       id,
       data
     ) => {
+
       return await databases.updateDocument(
         DATABASE_ID,
         collectionId,
@@ -213,11 +268,16 @@ module.exports = async ({ req, res, log, error }) => {
       collectionId,
       id
     ) => {
+
       return await databases.deleteDocument(
         DATABASE_ID,
         collectionId,
         id
       );
+    };
+
+    const requireBody = () => {
+      return Object.keys(body).length > 0;
     };
 
     // ========================================================
@@ -227,10 +287,12 @@ module.exports = async ({ req, res, log, error }) => {
     if (isCollectionRoute("students")) {
 
       if (method === "GET") {
-        const students =
-          await listRecords(COLLECTIONS.students);
 
-        return send({
+        const students = await listRecords(
+          COLLECTIONS.students
+        );
+
+        return json({
           success: true,
           total: students.length,
           students
@@ -239,17 +301,18 @@ module.exports = async ({ req, res, log, error }) => {
 
       if (method === "POST") {
 
-        if (!Object.keys(body).length) {
-          return fail("Student information is required.");
+        if (!requireBody()) {
+          return fail(
+            "Student information is required."
+          );
         }
 
-        const student =
-          await createRecord(
-            COLLECTIONS.students,
-            body
-          );
+        const student = await createRecord(
+          COLLECTIONS.students,
+          body
+        );
 
-        return send({
+        return json({
           success: true,
           message: "Student registered successfully.",
           student
@@ -264,14 +327,13 @@ module.exports = async ({ req, res, log, error }) => {
       const id = getId();
 
       if (method === "GET") {
-        const student =
-          await databases.getDocument(
-            DATABASE_ID,
-            COLLECTIONS.students,
-            id
-          );
 
-        return send({
+        const student = await getRecord(
+          COLLECTIONS.students,
+          id
+        );
+
+        return json({
           success: true,
           student
         });
@@ -281,29 +343,36 @@ module.exports = async ({ req, res, log, error }) => {
         method === "PATCH" ||
         method === "PUT"
       ) {
-        const student =
-          await updateRecord(
-            COLLECTIONS.students,
-            id,
-            body
-          );
 
-        return send({
+        if (!requireBody()) {
+          return fail(
+            "Updated student information is required."
+          );
+        }
+
+        const student = await updateRecord(
+          COLLECTIONS.students,
+          id,
+          body
+        );
+
+        return json({
           success: true,
-          message: "Student record updated.",
+          message: "Student record updated successfully.",
           student
         });
       }
 
       if (method === "DELETE") {
+
         await deleteRecord(
           COLLECTIONS.students,
           id
         );
 
-        return send({
+        return json({
           success: true,
-          message: "Student record deleted."
+          message: "Student record deleted successfully."
         });
       }
 
@@ -317,10 +386,12 @@ module.exports = async ({ req, res, log, error }) => {
     if (isCollectionRoute("results")) {
 
       if (method === "GET") {
-        const results =
-          await listRecords(COLLECTIONS.results);
 
-        return send({
+        const results = await listRecords(
+          COLLECTIONS.results
+        );
+
+        return json({
           success: true,
           total: results.length,
           results
@@ -329,19 +400,20 @@ module.exports = async ({ req, res, log, error }) => {
 
       if (method === "POST") {
 
-        if (!Object.keys(body).length) {
-          return fail("Result information is required.");
+        if (!requireBody()) {
+          return fail(
+            "Academic result information is required."
+          );
         }
 
-        const result =
-          await createRecord(
-            COLLECTIONS.results,
-            body
-          );
+        const result = await createRecord(
+          COLLECTIONS.results,
+          body
+        );
 
-        return send({
+        return json({
           success: true,
-          message: "Result saved successfully.",
+          message: "Academic result saved successfully.",
           result
         }, 201);
       }
@@ -354,14 +426,13 @@ module.exports = async ({ req, res, log, error }) => {
       const id = getId();
 
       if (method === "GET") {
-        const result =
-          await databases.getDocument(
-            DATABASE_ID,
-            COLLECTIONS.results,
-            id
-          );
 
-        return send({
+        const result = await getRecord(
+          COLLECTIONS.results,
+          id
+        );
+
+        return json({
           success: true,
           result
         });
@@ -371,29 +442,36 @@ module.exports = async ({ req, res, log, error }) => {
         method === "PATCH" ||
         method === "PUT"
       ) {
-        const result =
-          await updateRecord(
-            COLLECTIONS.results,
-            id,
-            body
-          );
 
-        return send({
+        if (!requireBody()) {
+          return fail(
+            "Updated result information is required."
+          );
+        }
+
+        const result = await updateRecord(
+          COLLECTIONS.results,
+          id,
+          body
+        );
+
+        return json({
           success: true,
-          message: "Result updated successfully.",
+          message: "Academic result updated successfully.",
           result
         });
       }
 
       if (method === "DELETE") {
+
         await deleteRecord(
           COLLECTIONS.results,
           id
         );
 
-        return send({
+        return json({
           success: true,
-          message: "Result deleted successfully."
+          message: "Academic result deleted successfully."
         });
       }
 
@@ -407,10 +485,12 @@ module.exports = async ({ req, res, log, error }) => {
     if (isCollectionRoute("fees")) {
 
       if (method === "GET") {
-        const fees =
-          await listRecords(COLLECTIONS.fees);
 
-        return send({
+        const fees = await listRecords(
+          COLLECTIONS.fees
+        );
+
+        return json({
           success: true,
           total: fees.length,
           fees
@@ -419,17 +499,18 @@ module.exports = async ({ req, res, log, error }) => {
 
       if (method === "POST") {
 
-        if (!Object.keys(body).length) {
-          return fail("Fees information is required.");
+        if (!requireBody()) {
+          return fail(
+            "Student fees information is required."
+          );
         }
 
-        const fee =
-          await createRecord(
-            COLLECTIONS.fees,
-            body
-          );
+        const fee = await createRecord(
+          COLLECTIONS.fees,
+          body
+        );
 
-        return send({
+        return json({
           success: true,
           message: "Fees record saved successfully.",
           fee
@@ -444,14 +525,13 @@ module.exports = async ({ req, res, log, error }) => {
       const id = getId();
 
       if (method === "GET") {
-        const fee =
-          await databases.getDocument(
-            DATABASE_ID,
-            COLLECTIONS.fees,
-            id
-          );
 
-        return send({
+        const fee = await getRecord(
+          COLLECTIONS.fees,
+          id
+        );
+
+        return json({
           success: true,
           fee
         });
@@ -461,29 +541,36 @@ module.exports = async ({ req, res, log, error }) => {
         method === "PATCH" ||
         method === "PUT"
       ) {
-        const fee =
-          await updateRecord(
-            COLLECTIONS.fees,
-            id,
-            body
-          );
 
-        return send({
+        if (!requireBody()) {
+          return fail(
+            "Updated fees information is required."
+          );
+        }
+
+        const fee = await updateRecord(
+          COLLECTIONS.fees,
+          id,
+          body
+        );
+
+        return json({
           success: true,
-          message: "Fees record updated.",
+          message: "Fees record updated successfully.",
           fee
         });
       }
 
       if (method === "DELETE") {
+
         await deleteRecord(
           COLLECTIONS.fees,
           id
         );
 
-        return send({
+        return json({
           success: true,
-          message: "Fees record deleted."
+          message: "Fees record deleted successfully."
         });
       }
 
@@ -491,7 +578,7 @@ module.exports = async ({ req, res, log, error }) => {
     }
 
     // ========================================================
-    // STUDENT TRANSCRIPT
+    // TRANSCRIPT MANAGEMENT
     // ========================================================
 
     if (path === "/admin/transcript") {
@@ -506,18 +593,16 @@ module.exports = async ({ req, res, log, error }) => {
 
       if (!studentId) {
         return fail(
-          "Student ID is required."
+          "Student document ID is required."
         );
       }
 
-      const student =
-        await databases.getDocument(
-          DATABASE_ID,
-          COLLECTIONS.students,
-          studentId
-        );
+      const student = await getRecord(
+        COLLECTIONS.students,
+        studentId
+      );
 
-      const results =
+      const resultSet =
         await databases.listDocuments(
           DATABASE_ID,
           COLLECTIONS.results,
@@ -530,17 +615,17 @@ module.exports = async ({ req, res, log, error }) => {
           ]
         );
 
-      return send({
+      return json({
         success: true,
         institution: INSTITUTION,
         document: "ACADEMIC TRANSCRIPT",
         student,
-        results: results.documents
+        results: resultSet.documents
       });
     }
 
     // ========================================================
-    // STUDENT ACADEMIC MARKS LEDGER
+    // ACADEMIC MARKS LEDGER
     // ========================================================
 
     if (path === "/admin/ledger") {
@@ -555,18 +640,16 @@ module.exports = async ({ req, res, log, error }) => {
 
       if (!studentId) {
         return fail(
-          "Student ID is required."
+          "Student document ID is required."
         );
       }
 
-      const student =
-        await databases.getDocument(
-          DATABASE_ID,
-          COLLECTIONS.students,
-          studentId
-        );
+      const student = await getRecord(
+        COLLECTIONS.students,
+        studentId
+      );
 
-      const results =
+      const resultSet =
         await databases.listDocuments(
           DATABASE_ID,
           COLLECTIONS.results,
@@ -579,41 +662,47 @@ module.exports = async ({ req, res, log, error }) => {
           ]
         );
 
-      return send({
+      return json({
         success: true,
         institution: INSTITUTION,
         document: "ACADEMIC MARKS LEDGER",
         student,
-        results: results.documents
+        results: resultSet.documents
       });
     }
 
     // ========================================================
-    // UNKNOWN ROUTE
+    // UNKNOWN ROUTES
     // ========================================================
 
     return fail(
-      "The requested academic API route was not found.",
+      "Academic API route not found.",
       404
     );
 
   } catch (err) {
 
-    error(err);
+    if (typeof error === "function") {
+      error(err.message || String(err));
+    }
 
-    const message =
-      err && err.message
-        ? err.message
-        : "Unknown backend error.";
+    if (typeof log === "function") {
+      log("UMCAT backend request failed.");
+    }
 
     const status =
-      err && err.code
-        ? err.code
+      Number(err.code) >= 400 &&
+      Number(err.code) <= 599
+        ? Number(err.code)
         : 500;
 
-    return res.json({
+    return json({
       success: false,
-      message
-    }, status, corsHeaders);
+      message:
+        status === 500
+          ? "An internal academic backend error occurred."
+          : (err.message || "Request failed."),
+      code: status
+    }, status);
   }
 };
