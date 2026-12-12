@@ -3,16 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#711522">
-<title>UMCAT | Student Academic Management System</title>
+<meta name="theme-color" content="#10264b">
+<title>UMCAT | Student Portal</title>
+
 <style>
 :root {
   --maroon:#711522;
   --navy:#10264b;
   --gold:#c8a34a;
   --bg:#f3f5f9;
+  --white:#ffffff;
 }
-* {box-sizing:border-box;margin:0;padding:0}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
 body {
   font-family:Arial,sans-serif;
   background:var(--bg);
@@ -24,219 +30,408 @@ header {
   padding:22px 30px;
   border-bottom:4px solid var(--gold);
 }
-header h1 {font-size:24px}
+header h1 {font-size:27px}
 header p {font-size:12px;margin-top:6px;color:#ddd}
-.layout {display:flex;min-height:calc(100vh - 80px)}
-aside {
-  width:245px;
-  background:#fff;
-  padding:22px 12px;
-  border-right:1px solid #ddd;
+.container {
+  max-width:1150px;
+  margin:30px auto;
+  padding:0 18px;
 }
-aside h3 {
-  color:var(--maroon);
-  padding:10px;
+.login-box {
+  max-width:430px;
+  margin:65px auto;
+  background:white;
+  padding:32px;
+  border-radius:10px;
+  box-shadow:0 4px 20px rgba(0,0,0,.07);
+}
+.login-box h2 {
+  color:var(--navy);
+  margin-bottom:10px;
+}
+.login-box p {
+  color:#777;
   font-size:13px;
+  margin-bottom:24px;
 }
-nav a {
-  display:block;
-  padding:13px;
-  margin:4px 0;
-  text-decoration:none;
-  color:#263247;
+input {
+  width:100%;
+  padding:14px;
+  border:1px solid #ddd;
   border-radius:5px;
+  margin:9px 0 17px;
   font-size:14px;
 }
-nav a:hover,nav a.active {
-  background:#f5e9ec;
-  color:var(--maroon);
+label {
+  font-size:13px;
   font-weight:bold;
 }
-main {flex:1;padding:28px;min-width:0}
+button {
+  border:0;
+  padding:13px 18px;
+  border-radius:5px;
+  background:var(--maroon);
+  color:white;
+  cursor:pointer;
+  font-weight:bold;
+}
+button:hover {background:#4d0c18}
+.full {width:100%}
+#portal {display:none}
 .welcome {
   background:linear-gradient(110deg,var(--maroon),var(--navy));
   color:white;
-  padding:30px;
+  padding:28px;
   border-radius:9px;
-  margin-bottom:25px;
+  margin-bottom:24px;
 }
-.welcome h2 {font-size:25px}
-.welcome p {margin-top:10px;color:#eee;font-size:14px}
-.cards {
+.welcome h2 {font-size:24px}
+.welcome p {margin-top:9px;font-size:13px;color:#eee}
+.menu {
   display:grid;
-  grid-template-columns:repeat(4,1fr);
+  grid-template-columns:repeat(3,1fr);
   gap:16px;
   margin-bottom:25px;
 }
-.card {
+.menu button {
   background:white;
-  padding:22px;
-  border-radius:8px;
-  border:1px solid #e5e7eb;
+  color:var(--navy);
+  border:1px solid #e2e5eb;
+  padding:25px 12px;
+  text-align:left;
+  min-height:115px;
 }
-.card h3 {font-size:28px;color:var(--navy)}
-.card p {font-size:13px;color:#777;margin-top:8px}
+.menu button strong {
+  display:block;
+  font-size:17px;
+  margin-bottom:9px;
+  color:var(--maroon);
+}
+.menu button span {font-size:12px;color:#777}
+.menu button.active {
+  border:2px solid var(--gold);
+  background:#fffaf0;
+}
 .panel {
   background:white;
-  border-radius:8px;
-  padding:22px;
+  border-radius:9px;
+  padding:24px;
   margin-bottom:22px;
   border:1px solid #e5e7eb;
 }
 .panel h2 {
-  font-size:17px;
   color:var(--navy);
-  margin-bottom:16px;
+  font-size:19px;
+  margin-bottom:18px;
 }
-table {width:100%;border-collapse:collapse}
+.panel p {
+  font-size:14px;
+  color:#687386;
+  line-height:1.7;
+}
+table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:15px;
+}
 th,td {
-  text-align:left;
   padding:13px;
+  text-align:left;
   border-bottom:1px solid #eee;
   font-size:13px;
 }
-th {background:#f5f6f9;color:#596579}
-.actions {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:12px;
+th {background:#f3f5f9;color:var(--navy)}
+.document-actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
 }
-button {
-  border:0;
-  background:var(--maroon);
-  color:white;
-  padding:13px;
-  border-radius:5px;
-  cursor:pointer;
+.secondary {background:var(--navy)}
+.notice {
+  background:#fff7e8;
+  border-left:4px solid var(--gold);
+  padding:14px;
+  margin-top:15px;
+  font-size:13px;
+  line-height:1.6;
 }
-button:hover {background:#4d0c18}
+.hidden {display:none}
+.logout {
+  float:right;
+  background:#fff;
+  color:var(--maroon);
+  border:1px solid #ddd;
+}
 footer {
-  padding:20px;
   text-align:center;
-  color:#777;
+  padding:25px;
   font-size:12px;
+  color:#777;
 }
-@media(max-width:900px) {
-  .cards {grid-template-columns:repeat(2,1fr)}
-  .actions {grid-template-columns:repeat(2,1fr)}
-}
-@media(max-width:650px) {
-  .layout {display:block}
-  aside {width:100%;border-bottom:1px solid #ddd}
-  main {padding:15px}
-  .cards {grid-template-columns:1fr 1fr}
-  .actions {grid-template-columns:1fr}
+@media(max-width:700px) {
   header {padding:18px}
+  .menu {grid-template-columns:1fr}
+  .container {margin:18px auto}
+  .welcome {padding:21px}
+  .panel {padding:17px}
+  table {min-width:550px}
+  .table-wrap {overflow-x:auto}
+}
+@media print {
+  header, .menu, footer, .logout, .document-actions {
+    display:none!important;
+  }
+  body {background:white}
+  .container {margin:0;padding:0}
+  .panel {border:0;box-shadow:none}
 }
 </style>
 </head>
+
 <body>
 
 <header>
   <h1>UMCAT</h1>
   <p>SCHOOL OF JOURNALISM, MASS COMMUNICATION AND BUSINESS STUDIES</p>
-  <p>STUDENT ACADEMIC RESULTS MANAGEMENT SYSTEM</p>
+  <p>STUDENT ACADEMIC PORTAL</p>
 </header>
 
-<div class="layout">
+<!-- STUDENT LOGIN -->
 
-<aside>
-  <h3>ACADEMIC ADMINISTRATION</h3>
-  <nav>
-    <a href="#dashboard" class="active">Dashboard</a>
-    <a href="#students">Student Management</a>
-    <a href="#programmes">Academic Programmes</a>
-    <a href="#results">Examination Results</a>
-    <a href="#timetable">Examination Timetables</a>
-    <a href="#ledger">Marks Ledger</a>
-    <a href="#registers">Academic Registers</a>
-    <a href="#transcripts">Transcripts</a>
-    <a href="#settings">System Settings</a>
-  </nav>
-</aside>
+<section class="login-box" id="login">
+  <h2>Student Login</h2>
+  <p>Access your academic results, fees and timetables.</p>
 
-<main id="dashboard">
+  <form id="loginForm">
+    <label>Registration Number</label>
+    <input id="regNumber" type="text"
+      placeholder="Enter registration number" required>
 
-<section class="welcome">
-  <h2>Academic Administration Dashboard</h2>
-  <p>Welcome to the UMCAT Student Academic Management System.</p>
-  <p>Centralised management of student records, examinations and academic performance.</p>
+    <label>Password</label>
+    <input id="password" type="password"
+      placeholder="Enter password" required>
+
+    <button class="full" type="submit">LOGIN TO PORTAL</button>
+  </form>
+
+  <div class="notice" id="loginMessage">
+    Student accounts must be created and activated by UMCAT administration.
+  </div>
 </section>
 
-<section class="cards">
-  <div class="card"><h3 id="studentCount">0</h3><p>Registered Students</p></div>
-  <div class="card"><h3 id="programmeCount">0</h3><p>Academic Programmes</p></div>
-  <div class="card"><h3 id="examCount">0</h3><p>Examinations</p></div>
-  <div class="card"><h3 id="resultCount">0</h3><p>Approved Results</p></div>
-</section>
+<!-- STUDENT PORTAL -->
 
-<section class="panel" id="students">
-  <h2>Student Management</h2>
-  <p>Student registration and academic profiles will be managed here.</p>
-</section>
+<main id="portal">
+<div class="container">
 
-<section class="panel" id="programmes">
-  <h2>Academic Programmes</h2>
-  <table>
-    <thead>
-      <tr><th>Level</th><th>Academic Structure</th><th>Status</th></tr>
-    </thead>
-    <tbody>
-      <tr><td>Certificate</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
-      <tr><td>Diploma</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
-      <tr><td>Degree</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
-    </tbody>
-  </table>
-</section>
+  <button class="logout" onclick="logout()">LOG OUT</button>
 
-<section class="panel" id="results">
-  <h2>Examination Results</h2>
-  <p>Results entry, automatic grade calculation and approval will be implemented in the results module.</p>
-</section>
+  <section class="welcome">
+    <h2>Student Dashboard</h2>
+    <p>Welcome to your UMCAT academic portal.</p>
+    <p>Registration Number: <strong id="studentReg"></strong></p>
+  </section>
 
-<section class="panel" id="timetable">
-  <h2>Examination Timetables</h2>
-  <p>Examination dates, venues, sessions and invigilators will be managed here.</p>
-</section>
+  <!-- ONLY THREE MAIN SECTIONS -->
 
-<section class="panel" id="ledger">
-  <h2>Academic Marks Ledger</h2>
-  <p>Student marks and semester performance records will be maintained here.</p>
-</section>
+  <section class="menu">
+    <button class="active" onclick="showSection('results',this)">
+      <strong>RESULTS</strong>
+      <span>Academic results, transcripts and marks ledger</span>
+    </button>
 
-<section class="panel" id="registers">
-  <h2>Academic Registers</h2>
-  <p>Student lists, course registers and examination attendance records.</p>
-</section>
+    <button onclick="showSection('fees',this)">
+      <strong>FEES</strong>
+      <span>Fees statements, payments and balances</span>
+    </button>
 
-<section class="panel" id="transcripts">
-  <h2>Transcripts and Academic Reports</h2>
-  <p>Official academic transcripts and printable examination reports.</p>
-</section>
+    <button onclick="showSection('timetable',this)">
+      <strong>TIMETABLE</strong>
+      <span>Class and examination schedules</span>
+    </button>
+  </section>
 
-<section class="panel" id="settings">
-  <h2>System Settings</h2>
-  <p>Academic years, semesters, grading policies and institutional configuration.</p>
-</section>
+  <!-- RESULTS -->
 
-</main>
+  <section class="panel" id="results">
+    <h2>Academic Results</h2>
+    <p>View your published academic results organized by academic year and semester.</p>
+
+    <div class="notice">
+      Results will appear here after they have been entered and approved by the Academic Registrar.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Academic Year</th>
+            <th>Semester</th>
+            <th>Course Unit</th>
+            <th>Marks</th>
+            <th>Grade</th>
+          </tr>
+        </thead>
+        <tbody id="resultsTable">
+          <tr>
+            <td colspan="5">No published results available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="document-actions">
+      <button onclick="printDocument('transcript')">
+        PRINT TRANSCRIPT
+      </button>
+      <button class="secondary" onclick="printDocument('ledger')">
+        PRINT MARKS LEDGER
+      </button>
+    </div>
+  </section>
+
+  <!-- FEES -->
+
+  <section class="panel hidden" id="fees">
+    <h2>Student Fees Account</h2>
+    <p>Your financial statement, payments and outstanding balance will appear here.</p>
+
+    <div class="notice">
+      Fees information will be displayed after the Finance Office records your account.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Description</th>
+            <th>Amount Paid</th>
+            <th>Balance</th>
+          </tr>
+        </thead>
+        <tbody id="feesTable">
+          <tr>
+            <td colspan="4">No fees records available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="document-actions">
+      <button onclick="window.print()">PRINT FEES STATEMENT</button>
+    </div>
+  </section>
+
+  <!-- TIMETABLE -->
+
+  <section class="panel hidden" id="timetable">
+    <h2>Academic Timetable</h2>
+    <p>Check your class and examination schedules.</p>
+
+    <div class="notice">
+      Timetables will appear here after publication by UMCAT administration.
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Course / Subject</th>
+            <th>Time</th>
+            <th>Venue</th>
+            <th>Type</th>
+          </tr>
+        </thead>
+        <tbody id="timetableTable">
+          <tr>
+            <td colspan="5">No timetable available.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="document-actions">
+      <button onclick="window.print()">PRINT TIMETABLE</button>
+    </div>
+  </section>
+
+  <!-- CHANGE PASSWORD -->
+
+  <section class="panel">
+    <h2>Change Password</h2>
+    <p>Update your student account password.</p>
+
+    <form id="passwordForm">
+      <label>Current Password</label>
+      <input type="password" id="currentPassword" required>
+
+      <label>New Password</label>
+      <input type="password" id="newPassword" minlength="8" required>
+
+      <label>Confirm New Password</label>
+      <input type="password" id="confirmPassword" minlength="8" required>
+
+      <button type="submit">UPDATE PASSWORD</button>
+    </form>
+
+    <p id="passwordMessage"></p>
+  </section>
+
 </div>
+</main>
 
 <footer>
-  &copy; <span id="year"></span> UMCAT | Student Academic Management System
+  &copy; <span id="year"></span> UMCAT |
+  Student Academic Portal
 </footer>
 
 <script>
 document.getElementById("year").textContent =
   new Date().getFullYear();
 
-document.querySelectorAll("nav a").forEach(link => {
-  link.addEventListener("click", function() {
-    document.querySelectorAll("nav a").forEach(item =>
-      item.classList.remove("active")
-    );
-    this.classList.add("active");
+function showSection(id,button) {
+  ["results","fees","timetable"].forEach(section => {
+    document.getElementById(section).classList.add("hidden");
   });
+
+  document.getElementById(id).classList.remove("hidden");
+
+  document.querySelectorAll(".menu button").forEach(btn => {
+    btn.classList.remove("active");
+  });
+
+  button.classList.add("active");
+}
+
+document.getElementById("loginForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  document.getElementById("loginMessage").textContent =
+    "Login is not connected yet. Please wait for UMCAT administration to configure secure student accounts.";
+});
+
+function logout() {
+  document.getElementById("portal").style.display="none";
+  document.getElementById("login").style.display="block";
+  document.getElementById("loginForm").reset();
+}
+
+function printDocument(type) {
+  if(type === "transcript") {
+    window.print();
+  } else if(type === "ledger") {
+    window.print();
+  }
+}
+
+document.getElementById("passwordForm").addEventListener("submit",function(e) {
+  e.preventDefault();
+
+  document.getElementById("passwordMessage").textContent =
+    "Password changing will be activated after secure student authentication is connected.";
 });
 </script>
 
