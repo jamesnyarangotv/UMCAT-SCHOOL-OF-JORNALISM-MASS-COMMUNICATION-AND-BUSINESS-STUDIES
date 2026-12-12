@@ -3,370 +3,1096 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UMCAT | Academic Management System</title>
+<title>UMCAT | Academic Administration</title>
+
+<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root {
-  --navy:#102b50;
-  --blue:#174a80;
-  --gold:#c69b42;
-  --light:#f3f6fa;
-  --white:#fff;
-  --text:#243247;
-  --muted:#738096;
-  --border:#dfe6ef;
-  --red:#a52a2a;
+ --navy:#10264d;
+ --blue:#183b70;
+ --gold:#c6a34a;
+ --bg:#f3f5f9;
+ --white:#fff;
+ --text:#26344b;
+ --muted:#718096;
+ --border:#e5eaf1;
+ --red:#b42332;
+ --green:#167448;
 }
-*{box-sizing:border-box}
-body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--light);color:var(--text)}
-header{background:var(--navy);color:white;padding:22px 30px;border-bottom:4px solid var(--gold)}
-.brand{font-size:23px;font-weight:800;letter-spacing:1px}
-.subtitle{font-size:12px;margin-top:6px;letter-spacing:1px;color:#e4d2a5}
-nav{background:#fff;display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;border-bottom:1px solid var(--border)}
-nav button{border:0;background:transparent;padding:12px 15px;font-weight:bold;color:var(--navy);cursor:pointer}
-nav button.active,nav button:hover{background:var(--navy);color:white;border-radius:4px}
-main{max-width:1400px;margin:25px auto;padding:0 20px}
+*{box-sizing:border-box;font-family:'Jost',sans-serif}
+body{margin:0;background:var(--bg);color:var(--text)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+.login-page{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{background:white;width:100%;max-width:440px;padding:38px;border-radius:12px;box-shadow:0 12px 40px #172b4d16}
+.brand{text-align:center;margin-bottom:28px}
+.brand-mark{width:65px;height:65px;margin:0 auto 15px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:26px;font-weight:800;border-radius:9px}
+.brand h2{font-size:19px;line-height:1.4;color:var(--navy);margin:0}
+.brand p{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.field{margin:14px 0}
+.field label{display:block;font-size:11px;font-weight:700;letter-spacing:.5px;margin-bottom:6px;color:#53627a}
+.field input,.field select{width:100%;padding:11px 12px;border:1px solid var(--border);border-radius:6px;outline:none;background:white;color:var(--text)}
+.field input:focus,.field select:focus{border-color:var(--blue)}
+.btn{border:0;padding:10px 16px;border-radius:5px;font-weight:600;font-size:13px}
+.btn-primary{background:var(--navy);color:white}
+.btn-primary:hover{background:var(--blue)}
+.btn-gold{background:var(--gold);color:#15223b}
+.btn-light{background:#edf1f7;color:var(--navy)}
+.btn-danger{background:#fce8e8;color:#a11}
+.btn-block{width:100%}
+.message{font-size:13px;margin-top:13px;line-height:1.5;color:var(--red)}
+.sidebar{width:250px;background:var(--navy);color:white;position:fixed;inset:0 auto 0 0;padding:22px 15px;overflow-y:auto;z-index:10}
+.sidebar-brand{padding:5px 10px 24px;border-bottom:1px solid #ffffff25}
+.sidebar-brand strong{display:block;font-size:15px;line-height:1.5}
+.sidebar-brand small{color:var(--gold);letter-spacing:2px;font-size:10px}
+.nav-label{font-size:10px;color:#aebbd0;margin:25px 10px 9px;letter-spacing:1.5px}
+.nav-btn{width:100%;text-align:left;padding:12px 13px;border:0;border-radius:5px;color:#dce5f2;background:transparent;margin:3px 0;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:#ffffff18;color:white}
+.main{margin-left:250px;min-height:100vh}
+.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
+.topbar strong{color:var(--navy)}
+.user-info{font-size:12px;color:var(--muted)}
+.content{padding:28px;max-width:1550px;margin:auto}
 .page{display:none}
 .page.active{display:block}
-.heading{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-h2{color:var(--navy);margin:0 0 8px}
-.muted{color:var(--muted);font-size:13px}
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:16px;margin:20px 0}
-.card{background:white;padding:22px;border:1px solid var(--border);border-radius:7px;box-shadow:0 2px 8px #102b500b}
-.card .number{font-size:30px;font-weight:bold;color:var(--navy);margin-top:12px}
-.panel{background:white;border:1px solid var(--border);border-radius:7px;padding:22px;margin-bottom:20px}
-label{display:block;font-size:13px;font-weight:bold;color:var(--navy);margin:12px 0 6px}
-input,select,textarea{width:100%;padding:12px;border:1px solid #ccd5e1;border-radius:4px;font-size:14px;background:white}
-.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
-.btn{padding:12px 18px;border:0;border-radius:4px;background:var(--navy);color:white;font-weight:bold;cursor:pointer;margin-top:15px}
-.btn.gold{background:var(--gold);color:#17243a}
-.btn.danger{background:var(--red)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
+.page-title{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
+.page-title h1{font-size:24px;color:var(--navy);margin:0;font-weight:700}
+.page-title p{font-size:12px;color:var(--muted);margin:6px 0 0}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
+.stat,.panel{background:white;border:1px solid var(--border);border-radius:8px;padding:20px}
+.stat small{color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.5px}
+.stat h2{margin:10px 0 0;color:var(--navy);font-size:28px}
+.panel{margin-bottom:20px}
+.panel h3{font-size:15px;color:var(--navy);margin:0 0 16px}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px}
+.toolbar input{flex:1;min-width:180px;padding:10px;border:1px solid var(--border);border-radius:5px}
+.table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{padding:12px;text-align:left;border-bottom:1px solid var(--border);font-size:13px}
-th{background:#edf2f8;color:var(--navy)}
-.tablewrap{overflow-x:auto}
-.status{padding:5px 9px;background:#e9f5eb;color:#216333;border-radius:3px}
-.error{color:#a52a2a;margin-top:12px}
-.success{color:#216333;margin-top:12px}
-#message{margin-top:12px;font-size:14px}
-#transcript{background:white;padding:35px;max-width:900px;margin:auto}
-.transcript-head{text-align:center;border-bottom:3px double var(--navy);padding-bottom:20px}
-.transcript-head h1{color:var(--navy);font-size:23px}
-.transcript-head p{margin:5px;font-size:12px}
-.seal{width:75px;height:75px;border:2px solid var(--gold);border-radius:50%;margin:auto auto 12px;display:grid;place-items:center;font-weight:bold;color:var(--navy)}
-.student-photo{width:95px;height:110px;object-fit:cover;border:1px solid #ccc}
-footer{text-align:center;padding:25px;color:var(--muted);font-size:12px}
-@media print{
-body{background:white}
-header,nav,.no-print,footer{display:none!important}
-main{margin:0;padding:0;max-width:none}
-.page{display:none!important}
-#transcriptPage{display:block!important}
-#transcript{padding:15px;max-width:none}
+th,td{text-align:left;padding:12px;border-bottom:1px solid var(--border);font-size:12px}
+th{background:#f7f9fc;color:#52627a;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+td{color:#344258}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#fff2d5;color:#805900;font-size:10px;font-weight:600}
+.status.published,.status.active{background:#e3f5e9;color:#17643a}
+.status.unpublished{background:#fff0df;color:#955400}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+.form-grid .field{margin:8px 0 14px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.notice{padding:13px 15px;background:#fff6df;border:1px solid #eedca8;color:#70551b;border-radius:5px;font-size:12px;margin-bottom:18px;line-height:1.7}
+.empty{padding:28px;text-align:center;color:var(--muted);font-size:13px}
+.mobile-menu{display:none}
+.message-box{padding:12px;margin:12px 0;border-radius:5px;font-size:12px;display:none}
+.message-box.success{display:block;background:#e5f6eb;color:#17643a}
+.message-box.error{display:block;background:#fff0f0;color:#a11}
+.document-head{text-align:center;border-bottom:2px solid var(--navy);padding-bottom:16px;margin-bottom:18px}
+.document-head h2{color:var(--navy);font-size:19px;margin:0}
+.document-head p{font-size:11px;letter-spacing:1px;color:var(--muted)}
+@media(max-width:950px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .sidebar{width:220px}
+ .main{margin-left:220px}
 }
-@media(max-width:600px){header{padding:18px}.brand{font-size:18px}main{padding:0 10px}.panel{padding:14px}}
+@media(max-width:650px){
+ .sidebar{display:none;width:260px}
+ .sidebar.open{display:block}
+ .main{margin-left:0}
+ .mobile-menu{display:inline-block}
+ .content{padding:16px}
+ .topbar{padding:0 13px}
+ .stats{gap:9px}
+ .stat{padding:13px}
+ .stat h2{font-size:22px}
+ .page-title{align-items:flex-start;flex-direction:column}
+ .form-grid{grid-template-columns:1fr}
+ .login-card{padding:25px}
+}
+@media print{
+ body{background:white}
+ .sidebar,.topbar,.no-print,.page-title{display:none!important}
+ .main{margin:0}
+ .content{padding:0;max-width:none}
+ .page{display:none!important}
+ #reportsPage{display:block!important}
+ #documentOutput{display:block!important}
+ #documentOutput table{min-width:0}
+}
 </style>
 </head>
 <body>
 
-<header>
- <div class="brand">UMCAT</div>
- <div class="subtitle">SCHOOL OF JOURNALISM AND MASS COMMUNICATION</div>
- <div class="subtitle">ACADEMIC MANAGEMENT SYSTEM</div>
-</header>
-
-<nav class="no-print">
- <button class="active" data-page="dashboard">Dashboard</button>
- <button data-page="students">Students</button>
- <button data-page="results">Results</button>
- <button data-page="transcriptPage">Transcripts</button>
- <button data-page="ledger">Marks Ledger</button>
- <button data-page="settings">System</button>
-</nav>
-
-<main>
-
-<section id="dashboard" class="page active">
- <div class="heading">
-  <div>
-   <h2>Academic Administration</h2>
-   <div class="muted">Institutional records and examination management</div>
+<!-- LOGIN -->
+<section id="loginPage" class="login-page">
+ <div class="login-card">
+  <div class="brand">
+   <div class="brand-mark">U</div>
+   <h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>
+   <p>ACADEMIC ADMINISTRATION PORTAL</p>
   </div>
-  <span class="status">Academic Portal</span>
- </div>
- <div class="cards">
-  <div class="card">Registered Students<div class="number" id="studentCount">0</div></div>
-  <div class="card">Results Records<div class="number" id="resultCount">0</div></div>
-  <div class="card">Average Mark<div class="number" id="averageMark">—</div></div>
-  <div class="card">System Status<div class="number" style="font-size:19px">Ready</div></div>
- </div>
- <div class="panel">
-  <h2>Academic Management</h2>
-  <p class="muted">Use the navigation above to register students, enter examination results and prepare academic documents.</p>
- </div>
-</section>
-
-<section id="students" class="page">
- <div class="heading"><h2>Student Registration</h2></div>
- <div class="panel">
-  <h3>Student Particulars</h3>
-  <form id="studentForm">
-   <div class="formgrid">
-    <div><label>Registration Number *</label><input id="regNo" required></div>
-    <div><label>Full Name *</label><input id="fullName" required></div>
-    <div><label>Programme *</label><input id="programme" required></div>
-    <div><label>Award</label><select id="award"><option>Diploma</option><option>Certificate</option></select></div>
-    <div><label>Academic Year</label><input id="academicYear" placeholder="2026/2027"></div>
-    <div><label>Student Email</label><input id="email" type="email"></div>
-    <div><label>Phone</label><input id="phone"></div>
-    <div><label>Photograph</label><input id="photo" type="file" accept="image/*"></div>
+  <form id="loginForm">
+   <div class="field">
+    <label>ADMINISTRATOR EMAIL</label>
+    <input id="email" type="email" required autocomplete="username">
    </div>
-   <button class="btn" type="submit">Register Student</button>
-  </form>
-  <div id="studentMessage"></div>
- </div>
- <div class="panel">
-  <h3>Registered Students</h3>
-  <div class="tablewrap">
-   <table><thead><tr><th>Registration No.</th><th>Student Name</th><th>Programme</th><th>Award</th></tr></thead><tbody id="studentRows"></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="results" class="page">
- <h2>Examination Results Entry</h2>
- <div class="panel">
-  <form id="resultForm">
-   <div class="formgrid">
-    <div><label>Registration Number *</label><input id="resultReg" required></div>
-    <div><label>Academic Year *</label><input id="resultYear" placeholder="2026/2027" required></div>
-    <div><label>Semester *</label><select id="semester"><option>Semester I</option><option>Semester II</option><option>Semester III</option></select></div>
-    <div><label>Programme *</label><input id="resultProgramme" required></div>
-    <div><label>Course Unit Code *</label><input id="unitCode" required></div>
-    <div><label>Course Unit Title *</label><input id="unitTitle" required></div>
-    <div><label>Credit Units *</label><input id="credits" type="number" min="1" max="30" required></div>
-    <div><label>Marks (0–100) *</label><input id="marks" type="number" min="0" max="100" step="0.01" required></div>
+   <div class="field">
+    <label>PASSWORD</label>
+    <input id="password" type="password" required autocomplete="current-password">
    </div>
-   <button class="btn" type="submit">Save Result</button>
+   <button class="btn btn-primary btn-block" id="loginButton">SIGN IN</button>
+   <div id="loginMessage" class="message"></div>
   </form>
-  <div id="resultMessage"></div>
- </div>
- <div class="panel">
-  <h3>Recorded Results</h3>
-  <div class="tablewrap">
-   <table><thead><tr><th>Registration</th><th>Course Unit</th><th>Year</th><th>Semester</th><th>Marks</th><th>Grade</th><th>GP</th></tr></thead><tbody id="resultRows"></tbody></table>
-  </div>
  </div>
 </section>
 
-<section id="transcriptPage" class="page">
- <div class="heading no-print">
-  <h2>Official Academic Transcript</h2>
-  <button class="btn gold" onclick="prepareTranscript()">Prepare Transcript</button>
-  <button class="btn" onclick="window.print()">Print Transcript</button>
- </div>
- <div class="panel no-print">
-  <label>Student Registration Number</label>
-  <input id="transcriptReg" placeholder="Enter registration number">
- </div>
- <div id="transcript">
-  <div class="transcript-head">
-   <div class="seal">UMCAT</div>
-   <h1>UMCAT</h1>
-   <p><strong>SCHOOL OF JOURNALISM AND MASS COMMUNICATION</strong></p>
-   <p>OFFICIAL ACADEMIC TRANSCRIPT</p>
+<!-- APPLICATION -->
+<section id="application" class="hidden">
+ <aside class="sidebar" id="sidebar">
+  <div class="sidebar-brand">
+   <strong>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</strong>
+   <small>ACADEMIC SYSTEM</small>
   </div>
-  <div id="transcriptContent" style="padding-top:20px">
-   <p>Enter a registration number and select Prepare Transcript.</p>
+
+  <div class="nav-label">MAIN MENU</div>
+  <button class="nav-btn active" data-page="overview">▦ &nbsp; Dashboard</button>
+  <button class="nav-btn" data-page="students">♙ &nbsp; Students</button>
+  <button class="nav-btn" data-page="results">▤ &nbsp; Results Management</button>
+  <button class="nav-btn" data-page="fees">▣ &nbsp; Fees Management</button>
+
+  <div class="nav-label">ACADEMIC RECORDS</div>
+  <button class="nav-btn" data-page="reports">▧ &nbsp; Academic Reports</button>
+  <button class="nav-btn" data-page="settings">⚙ &nbsp; System Information</button>
+
+  <div class="nav-label">ACCOUNT</div>
+  <button class="nav-btn" id="logoutButton">↪ &nbsp; Sign Out</button>
+ </aside>
+
+ <main class="main">
+  <header class="topbar">
+   <div>
+    <button class="btn btn-light mobile-menu" id="menuButton">☰</button>
+    <strong>UMCAT | ADMINISTRATION</strong>
+   </div>
+   <span class="user-info" id="userEmail">Administrator</span>
+  </header>
+
+  <div class="content">
+
+   <!-- DASHBOARD -->
+   <section id="overviewPage" class="page active">
+    <div class="page-title">
+     <div><h1>Administration Dashboard</h1><p>Academic management and institutional records</p></div>
+     <button class="btn btn-light" onclick="loadDashboard()">Refresh Overview</button>
+    </div>
+
+    <div class="stats">
+     <div class="stat"><small>REGISTERED STUDENTS</small><h2 id="studentCount">—</h2></div>
+     <div class="stat"><small>RESULT RECORDS</small><h2 id="resultCount">—</h2></div>
+     <div class="stat"><small>FEES RECORDS</small><h2 id="feesCount">—</h2></div>
+     <div class="stat"><small>OUTSTANDING BALANCE</small><h2 id="balanceCount">—</h2></div>
+    </div>
+
+    <div class="panel">
+     <h3>Academic Administration</h3>
+     <p style="font-size:13px;line-height:1.8;color:#718096">
+      Welcome to the UMCAT Academic Administration System. Manage student registration, academic results, publication, fees and official academic documents.
+     </p>
+    </div>
+
+    <div class="notice">
+     Official transcripts and academic marks ledgers must only be issued after results have been verified and formally published.
+    </div>
+   </section>
+
+   <!-- STUDENTS -->
+   <section id="studentsPage" class="page">
+    <div class="page-title">
+     <div><h1>Student Management</h1><p>Registration and student records</p></div>
+     <button class="btn btn-primary" id="showStudentForm">+ Register Student</button>
+    </div>
+
+    <div id="studentFormPanel" class="panel hidden">
+     <h3>Student Registration</h3>
+     <form id="studentForm">
+      <div class="form-grid">
+       <div class="field"><label>REGISTRATION NUMBER *</label><input name="registration_number" required></div>
+       <div class="field"><label>PROGRAMME *</label><input name="programme" required></div>
+       <div class="field"><label>ACADEMIC YEAR</label><input name="academic_year" placeholder="2026/2027"></div>
+       <div class="field"><label>SEMESTER</label><input name="semester" placeholder="Semester One"></div>
+       <div class="field"><label>PHONE</label><input name="phone"></div>
+       <div class="field"><label>EMAIL</label><input name="email" type="email"></div>
+       <div class="field"><label>DATE OF BIRTH</label><input name="date_of_birth" type="date"></div>
+       <div class="field"><label>GENDER</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
+       <div class="field"><label>NATIONALITY</label><input name="nationality"></div>
+       <div class="field"><label>NATIONAL ID</label><input name="national_id"></div>
+      </div>
+      <div id="studentMessage" class="message-box"></div>
+      <div class="actions">
+       <button class="btn btn-primary">Save Student</button>
+       <button type="button" class="btn btn-light" id="cancelStudent">Cancel</button>
+      </div>
+     </form>
+    </div>
+
+    <div class="panel">
+     <div class="toolbar">
+      <input id="studentSearch" placeholder="Search registration number...">
+      <button class="btn btn-light" id="refreshStudents">Refresh</button>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead><tr><th>Registration No.</th><th>Programme</th><th>Academic Year</th><th>Email</th><th>Action</th></tr></thead>
+       <tbody id="studentsTable"><tr><td colspan="5" class="empty">Load student records.</td></tr></tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+
+   <!-- RESULTS -->
+   <section id="resultsPage" class="page">
+    <div class="page-title">
+     <div><h1>Results Management</h1><p>Examination results, grading and publication</p></div>
+    </div>
+
+    <div class="panel">
+     <h3>Enter Student Results</h3>
+     <form id="resultForm">
+      <div class="form-grid">
+       <div class="field"><label>REGISTRATION NUMBER *</label><input name="registration_number" required></div>
+       <div class="field"><label>ACADEMIC YEAR *</label><input name="academic_year" placeholder="2026/2027" required></div>
+       <div class="field"><label>SEMESTER *</label><input name="semester" placeholder="Semester One" required></div>
+       <div class="field"><label>COURSE UNIT CODE *</label><input name="course_unit_code" required></div>
+       <div class="field"><label>COURSE UNIT NAME *</label><input name="course_unit_name" required></div>
+       <div class="field"><label>CREDIT UNITS *</label><input name="credit_units" type="number" min="1" step="1" required></div>
+       <div class="field"><label>MARKS (0–100)</label><input name="marks" type="number" min="0" max="100" step="0.01" placeholder="Leave blank for missing result"></div>
+      </div>
+      <div id="resultMessage" class="message-box"></div>
+      <div class="actions"><button class="btn btn-primary">Save Result</button></div>
+     </form>
+    </div>
+
+    <div class="panel">
+     <h3>Retrieve Student Results</h3>
+     <div class="toolbar">
+      <input id="resultRegistration" placeholder="Enter registration number">
+      <button class="btn btn-primary" id="loadResults">Load Results</button>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead><tr><th>Course Code</th><th>Course Unit</th><th>Credits</th><th>Marks</th><th>Grade</th><th>GPA</th><th>Publication</th><th>Action</th></tr></thead>
+       <tbody id="resultsTable"><tr><td colspan="8" class="empty">Search for a student to view results.</td></tr></tbody>
+      </table>
+     </div>
+    </div>
+
+    <div class="panel">
+     <h3>Publish or Unpublish Results</h3>
+     <div class="form-grid">
+      <div class="field"><label>REGISTRATION NUMBER</label><input id="publishReg"></div>
+      <div class="field"><label>ACADEMIC YEAR</label><input id="publishYear" placeholder="2026/2027"></div>
+      <div class="field"><label>SEMESTER</label><input id="publishSemester" placeholder="Semester One"></div>
+     </div>
+     <div class="actions">
+      <button class="btn btn-primary" id="publishButton">Publish Results</button>
+      <button class="btn btn-danger" id="unpublishButton">Unpublish Results</button>
+     </div>
+     <div id="publicationMessage" class="message-box"></div>
+    </div>
+   </section>
+
+   <!-- FEES -->
+   <section id="feesPage" class="page">
+    <div class="page-title">
+     <div><h1>Fees Management</h1><p>Student fees, payments and outstanding balances</p></div>
+    </div>
+
+    <div class="stats">
+     <div class="stat"><small>TOTAL FEES</small><h2 id="totalFees">—</h2></div>
+     <div class="stat"><small>TOTAL PAID</small><h2 id="totalPaid">—</h2></div>
+     <div class="stat"><small>OUTSTANDING</small><h2 id="totalOutstanding">—</h2></div>
+     <div class="stat"><small>PAYMENT RECORDS</small><h2 id="paymentRecords">—</h2></div>
+    </div>
+
+    <div class="panel">
+     <h3>Record Student Fees</h3>
+     <form id="feesForm">
+      <div class="form-grid">
+       <div class="field"><label>REGISTRATION NUMBER *</label><input name="registration_number" required></div>
+       <div class="field"><label>STUDENT NAME</label><input name="student_name"></div>
+       <div class="field"><label>FEE DESCRIPTION *</label><input name="details" placeholder="Tuition / Examination / Other" required></div>
+       <div class="field"><label>TOTAL FEE (UGX) *</label><input name="fee_amount" type="number" min="0" step="1" required></div>
+       <div class="field"><label>AMOUNT PAID (UGX) *</label><input name="amount_paid" type="number" min="0" step="1" required></div>
+       <div class="field"><label>TRANSACTION DATE</label><input name="transaction_date" type="date"></div>
+      </div>
+      <div id="feesMessage" class="message-box"></div>
+      <div class="actions"><button class="btn btn-primary">Save Fee Record</button></div>
+     </form>
+    </div>
+
+    <div class="panel">
+     <h3>Student Fees Records</h3>
+     <div class="toolbar">
+      <input id="feesSearch" placeholder="Search registration number...">
+      <button class="btn btn-light" id="loadFees">Refresh Records</button>
+     </div>
+     <div class="table-wrap">
+      <table>
+       <thead><tr><th>Registration No.</th><th>Student</th><th>Description</th><th>Fee (UGX)</th><th>Paid (UGX)</th><th>Balance (UGX)</th><th>Date</th></tr></thead>
+       <tbody id="feesTable"><tr><td colspan="7" class="empty">Load fees records.</td></tr></tbody>
+      </table>
+     </div>
+    </div>
+   </section>
+
+   <!-- REPORTS -->
+   <section id="reportsPage" class="page">
+    <div class="page-title">
+     <div><h1>Academic Reports</h1><p>Official academic documents and student performance records</p></div>
+    </div>
+
+    <div class="panel no-print">
+     <h3>Generate Academic Document</h3>
+     <div class="field">
+      <label>STUDENT REGISTRATION NUMBER</label>
+      <input id="reportRegistration" placeholder="Enter registration number">
+     </div>
+     <div class="actions">
+      <button class="btn btn-primary" id="transcriptButton">Generate Transcript</button>
+      <button class="btn btn-gold" id="ledgerButton">Generate Marks Ledger</button>
+      <button class="btn btn-light" id="printButton">Print Document</button>
+     </div>
+     <div id="reportMessage" class="message-box"></div>
+    </div>
+
+    <div id="documentOutput" class="panel">
+     <div class="empty">Select a student and generate an official academic document.</div>
+    </div>
+   </section>
+
+   <!-- SETTINGS -->
+   <section id="settingsPage" class="page">
+    <div class="page-title">
+     <div><h1>System Information</h1><p>Institutional and backend configuration</p></div>
+    </div>
+    <div class="panel">
+     <h3>Institutional Information</h3>
+     <p><strong>Institution:</strong> UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</p>
+     <p><strong>System:</strong> Academic Administration</p>
+     <p><strong>Backend:</strong> UMCAT-ACADEMIC-BACKEND</p>
+     <p><strong>Backend version:</strong> 4.0.0</p>
+     <p><strong>Database:</strong> UMCAT-ACADEMIC-DATABASE</p>
+    </div>
+    <div class="panel">
+     <h3>Security</h3>
+     <p style="font-size:13px;color:#718096">This administration interface requires an authenticated administrator session. Backend operations verify the administrator JWT.</p>
+     <button class="btn btn-danger" id="settingsLogout">Sign Out</button>
+    </div>
+   </section>
+
   </div>
- </div>
+ </main>
 </section>
-
-<section id="ledger" class="page">
- <div class="heading">
-  <h2>Academic Marks Ledger</h2>
-  <button class="btn" onclick="window.print()">Print Ledger</button>
- </div>
- <div class="panel">
-  <label>Registration Number</label>
-  <input id="ledgerReg" placeholder="Enter registration number">
-  <button class="btn" onclick="prepareLedger()">Load Marks Ledger</button>
-  <div class="tablewrap" style="margin-top:20px">
-   <table><thead><tr><th>Course Unit</th><th>Credit Units</th><th>Marks</th><th>Grade</th><th>Grade Point</th><th>Semester</th></tr></thead><tbody id="ledgerRows"></tbody></table>
-  </div>
- </div>
-</section>
-
-<section id="settings" class="page">
- <h2>System Configuration</h2>
- <div class="panel">
-  <h3>Appwrite Connection</h3>
-  <label>Project ID</label><input value="6b1d3fcb003bd5301f47" readonly>
-  <label>Database ID</label><input value="tablesdb" readonly>
-  <label>Students Collection</label><input value="6b1d410a00129f615a27" readonly>
-  <label>Fees Collection</label><input value="6b1d45fd003461fc704a" readonly>
-  <label>Results Collection</label><input value="6b1d48ac00126d2a64c3" readonly>
-  <p class="muted">The application requires secure server-side Appwrite access before it can save records to your live database. This frontend does not contain privileged credentials.</p>
- </div>
-</section>
-
-</main>
-
-<footer>
-UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION<br>
-Academic Management System
-</footer>
 
 <script>
-const gradeFor = mark => {
- if(mark >= 80) return {grade:"A",gp:5};
- if(mark >= 75) return {grade:"B+",gp:4.5};
- if(mark >= 70) return {grade:"B",gp:4};
- if(mark >= 65) return {grade:"C+",gp:3.5};
- if(mark >= 60) return {grade:"C",gp:3};
- if(mark >= 55) return {grade:"D+",gp:2.5};
- if(mark >= 50) return {grade:"D",gp:2};
- return {grade:"F",gp:0};
+"use strict";
+
+// ======================================================
+// APPWRITE CONFIGURATION
+// ======================================================
+
+const CONFIG = {
+ ENDPOINT: "https://fra.cloud.appwrite.io/v1",
+ PROJECT_ID: "6b1d3fcb003bd5301f47",
+ FUNCTION_URL: "https://starter-function-h1pi.fra.appwrite.run"
 };
 
-const students = [];
-const results = [];
+const client = new Appwrite.Client()
+ .setEndpoint(CONFIG.ENDPOINT)
+ .setProject(CONFIG.PROJECT_ID);
 
-document.querySelectorAll("nav button").forEach(button=>{
- button.addEventListener("click",()=>{
-  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  button.classList.add("active");
-  document.getElementById(button.dataset.page).classList.add("active");
+const account = new Appwrite.Account(client);
+
+let currentJWT = null;
+let currentResults = [];
+let currentStudents = [];
+let currentFees = [];
+
+// ======================================================
+// HELPERS
+// ======================================================
+
+const $ = id => document.getElementById(id);
+
+function money(value) {
+ return Number(value || 0).toLocaleString("en-UG", {
+  maximumFractionDigits: 0
  });
-});
-
-function message(id,text,success=false){
- const el=document.getElementById(id);
- el.className=success?"success":"error";
- el.textContent=text;
 }
 
-document.getElementById("studentForm").addEventListener("submit",async e=>{
- e.preventDefault();
- const reg=document.getElementById("regNo").value.trim();
- if(students.some(s=>s.reg===reg)){
-  message("studentMessage","This registration number already exists.");
-  return;
+function escapeHTML(value) {
+ return String(value ?? "").replace(/[&<>"']/g, char => ({
+  "&":"&amp;",
+  "<":"&lt;",
+  ">":"&gt;",
+  '"':"&quot;",
+  "'":"&#039;"
+ })[char]);
+}
+
+function showMessage(id, message, type="success") {
+ const el = $(id);
+ if (!el) return;
+ el.className = "message-box " + type;
+ el.textContent = message;
+}
+
+function hideMessage(id) {
+ const el = $(id);
+ if (!el) return;
+ el.className = "message-box";
+ el.textContent = "";
+}
+
+function formData(form) {
+ return Object.fromEntries(new FormData(form).entries());
+}
+
+function setBusy(button, busy, text) {
+ if (!button) return;
+ if (busy) {
+  button.dataset.originalText = button.textContent;
+  button.disabled = true;
+  button.textContent = text || "Please wait...";
+ } else {
+  button.disabled = false;
+  button.textContent = button.dataset.originalText || "Submit";
  }
- const file=document.getElementById("photo").files[0];
- const student={
-  reg,
-  name:document.getElementById("fullName").value.trim(),
-  programme:document.getElementById("programme").value.trim(),
-  award:document.getElementById("award").value,
-  year:document.getElementById("academicYear").value,
-  email:document.getElementById("email").value,
-  phone:document.getElementById("phone").value,
-  photo:file?URL.createObjectURL(file):""
+}
+
+// ======================================================
+// BACKEND API
+// ======================================================
+
+async function refreshJWT() {
+ const response = await account.createJWT();
+ currentJWT = response.jwt;
+ return currentJWT;
+}
+
+async function api(path, method="GET", data=null) {
+ const jwt = await refreshJWT();
+
+ const headers = {
+  "X-Appwrite-User-JWT": jwt
  };
- students.push(student);
- renderStudents();
- e.target.reset();
- message("studentMessage","Student added to this browser session. Live database saving is not yet connected.",true);
-});
 
-function renderStudents(){
- document.getElementById("studentRows").innerHTML=students.map(s=>
- `<tr><td>${escapeHTML(s.reg)}</td><td>${escapeHTML(s.name)}</td><td>${escapeHTML(s.programme)}</td><td>${escapeHTML(s.award)}</td></tr>`
- ).join("");
- document.getElementById("studentCount").textContent=students.length;
+ if (data !== null) {
+  headers["Content-Type"] = "application/json";
+ }
+
+ const response = await fetch(CONFIG.FUNCTION_URL + path, {
+  method,
+  headers,
+  body: data !== null ? JSON.stringify(data) : undefined
+ });
+
+ let result;
+
+ try {
+  result = await response.json();
+ } catch {
+  throw new Error("Backend returned an invalid response.");
+ }
+
+ if (!response.ok || !result.success) {
+  throw new Error(
+   result.detail ||
+   result.message ||
+   "Backend request failed."
+  );
+ }
+
+ return result;
 }
 
-document.getElementById("resultForm").addEventListener("submit",e=>{
- e.preventDefault();
- const reg=document.getElementById("resultReg").value.trim();
- const mark=Number(document.getElementById("marks").value);
- const credits=Number(document.getElementById("credits").value);
- if(mark<0||mark>100||credits<1){
-  message("resultMessage","Check the marks and credit units.");
+// ======================================================
+// LOGIN
+// ======================================================
+
+$("loginForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = $("loginButton");
+ const message = $("loginMessage");
+
+ button.disabled = true;
+ button.textContent = "SIGNING IN...";
+ message.textContent = "";
+
+ try {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  await account.createEmailPasswordSession(email, password);
+
+  await refreshJWT();
+
+  const health = await fetch(CONFIG.FUNCTION_URL + "/health");
+  if (!health.ok) throw new Error("Backend health check failed.");
+
+  const healthData = await health.json();
+
+  if (!healthData.success) {
+   throw new Error("Academic backend is unavailable.");
+  }
+
+  const user = await account.get();
+
+  $("userEmail").textContent = user.email || "Administrator";
+
+  $("loginPage").classList.add("hidden");
+  $("application").classList.remove("hidden");
+
+  await loadDashboard();
+
+ } catch (err) {
+  message.textContent = err.message || "Sign in failed.";
+  try { await account.deleteSession("current"); } catch {}
+ } finally {
+  button.disabled = false;
+  button.textContent = "SIGN IN";
+ }
+});
+
+// ======================================================
+// LOGOUT
+// ======================================================
+
+async function logout() {
+ try {
+  await account.deleteSession("current");
+ } catch (err) {
+  console.error(err);
+ }
+
+ currentJWT = null;
+ $("application").classList.add("hidden");
+ $("loginPage").classList.remove("hidden");
+ $("password").value = "";
+}
+
+$("logoutButton").addEventListener("click", logout);
+$("settingsLogout").addEventListener("click", logout);
+
+// ======================================================
+// NAVIGATION
+// ======================================================
+
+function openPage(page) {
+ document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+ document.querySelectorAll(".nav-btn[data-page]").forEach(b => b.classList.remove("active"));
+
+ const target = $(page + "Page");
+ if (target) target.classList.add("active");
+
+ const nav = document.querySelector(`[data-page="${page}"]`);
+ if (nav) nav.classList.add("active");
+
+ $("sidebar").classList.remove("open");
+
+ if (page === "students") loadStudents();
+ if (page === "fees") loadFees();
+}
+
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
+ button.addEventListener("click", () => openPage(button.dataset.page));
+});
+
+$("menuButton").addEventListener("click", () => {
+ $("sidebar").classList.toggle("open");
+});
+
+// ======================================================
+// DASHBOARD
+// ======================================================
+
+async function loadDashboard() {
+ try {
+  const [students, fees] = await Promise.all([
+   api("/admin/students"),
+   api("/admin/fees")
+  ]);
+
+  $("studentCount").textContent = students.total;
+  $("feesCount").textContent = fees.total;
+  $("balanceCount").textContent = "UGX " + money(fees.totals.balance);
+
+  $("resultCount").textContent = "Use Results";
+ } catch (err) {
+  console.error(err);
+  $("studentCount").textContent = "—";
+  $("feesCount").textContent = "—";
+  $("balanceCount").textContent = "—";
+ }
+}
+
+// ======================================================
+// STUDENTS
+// ======================================================
+
+$("showStudentForm").addEventListener("click", () => {
+ $("studentFormPanel").classList.remove("hidden");
+});
+
+$("cancelStudent").addEventListener("click", () => {
+ $("studentFormPanel").classList.add("hidden");
+ $("studentForm").reset();
+ hideMessage("studentMessage");
+});
+
+$("studentForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = event.submitter;
+ setBusy(button, true, "SAVING...");
+
+ try {
+  const data = formData(event.currentTarget);
+  const result = await api("/admin/students", "POST", data);
+
+  showMessage("studentMessage", result.message || "Student saved successfully.");
+  event.currentTarget.reset();
+
+  await loadStudents();
+  await loadDashboard();
+
+ } catch (err) {
+  showMessage("studentMessage", err.message, "error");
+ } finally {
+  setBusy(button, false);
+ }
+});
+
+async function loadStudents() {
+ const tbody = $("studentsTable");
+ tbody.innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
+
+ try {
+  const result = await api("/admin/students");
+  currentStudents = result.students || [];
+  renderStudents();
+ } catch (err) {
+  tbody.innerHTML = `<tr><td colspan="5" class="empty">${escapeHTML(err.message)}</td></tr>`;
+ }
+}
+
+function renderStudents() {
+ const search = $("studentSearch").value.toLowerCase();
+
+ const rows = currentStudents.filter(student =>
+  String(student.registration_number || "").toLowerCase().includes(search) ||
+  String(student.programme || "").toLowerCase().includes(search)
+ );
+
+ $("studentsTable").innerHTML = rows.length
+  ? rows.map(student => `
+   <tr>
+    <td><strong>${escapeHTML(student.registration_number)}</strong></td>
+    <td>${escapeHTML(student.programme)}</td>
+    <td>${escapeHTML(student.academic_year || "—")}</td>
+    <td>${escapeHTML(student.email || "—")}</td>
+    <td>
+     <button class="btn btn-light" onclick="editStudent('${escapeHTML(student.$id)}')">Edit</button>
+    </td>
+   </tr>
+  `).join("")
+  : '<tr><td colspan="5" class="empty">No student records found.</td></tr>';
+}
+
+window.editStudent = async id => {
+ const student = currentStudents.find(s => s.$id === id);
+ if (!student) return;
+
+ const programme = prompt("Programme:", student.programme || "");
+ if (programme === null) return;
+
+ const phone = prompt("Phone:", student.phone || "");
+ if (phone === null) return;
+
+ const email = prompt("Email:", student.email || "");
+ if (email === null) return;
+
+ try {
+  const result = await api(
+   "/admin/students/" + encodeURIComponent(id),
+   "PATCH",
+   { programme, phone, email }
+  );
+
+  alert(result.message);
+  await loadStudents();
+ } catch (err) {
+  alert(err.message);
+ };
+};
+
+$("studentSearch").addEventListener("input", renderStudents);
+$("refreshStudents").addEventListener("click", loadStudents);
+
+// ======================================================
+// RESULTS
+// ======================================================
+
+$("resultForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = event.submitter;
+ setBusy(button, true, "SAVING...");
+
+ try {
+  const data = formData(event.currentTarget);
+
+  if (data.marks === "") delete data.marks;
+
+  const result = await api("/admin/results", "POST", data);
+
+  showMessage(
+   "resultMessage",
+   result.message + " Grade: " + result.grading.grade +
+   ". CGPA: " + (result.cgpa ?? "Pending")
+  );
+
+  event.currentTarget.reset();
+
+ } catch (err) {
+  showMessage("resultMessage", err.message, "error");
+ } finally {
+  setBusy(button, false);
+ }
+});
+
+$("loadResults").addEventListener("click", loadResults);
+
+async function loadResults() {
+ const registration = $("resultRegistration").value.trim();
+
+ if (!registration) {
+  alert("Enter the registration number.");
   return;
  }
- const grade=gradeFor(mark);
- results.push({
-  reg,year:document.getElementById("resultYear").value,
-  semester:document.getElementById("semester").value,
-  programme:document.getElementById("resultProgramme").value,
-  code:document.getElementById("unitCode").value,
-  unit:document.getElementById("unitTitle").value,
-  credits,mark,grade:grade.grade,gp:grade.gp
- });
- renderResults();
- e.target.reset();
- message("resultMessage","Result added to this browser session. Live database saving is not yet connected.",true);
+
+ $("resultsTable").innerHTML =
+  '<tr><td colspan="8" class="empty">Loading results...</td></tr>';
+
+ try {
+  const result = await api(
+   "/admin/results?registration_number=" +
+   encodeURIComponent(registration)
+  );
+
+  currentResults = result.results || [];
+
+  $("publishReg").value = registration;
+
+  renderResults();
+
+ } catch (err) {
+  $("resultsTable").innerHTML =
+   `<tr><td colspan="8" class="empty">${escapeHTML(err.message)}</td></tr>`;
+ }
+}
+
+function renderResults() {
+ $("resultsTable").innerHTML = currentResults.length
+  ? currentResults.map(row => `
+   <tr>
+    <td>${escapeHTML(row.course_unit_code)}</td>
+    <td>${escapeHTML(row.course_unit_name)}</td>
+    <td>${escapeHTML(row.credit_units)}</td>
+    <td>${escapeHTML(row.marks ?? "MS")}</td>
+    <td><strong>${escapeHTML(row.grade)}</strong></td>
+    <td>${escapeHTML(row.gpa || "—")}</td>
+    <td><span class="status ${row.publication_status === "PUBLISHED" ? "published" : "unpublished"}">${escapeHTML(row.publication_status)}</span></td>
+    <td>
+     ${row.publication_status !== "PUBLISHED"
+      ? `<button class="btn btn-light" onclick="editResult('${escapeHTML(row.$id)}')">Edit</button>`
+      : "Locked"}
+    </td>
+   </tr>
+  `).join("")
+  : '<tr><td colspan="8" class="empty">No results found.</td></tr>';
+}
+
+window.editResult = async id => {
+ const row = currentResults.find(r => r.$id === id);
+ if (!row) return;
+
+ const marks = prompt("Enter new marks (0–100):", row.marks);
+ if (marks === null) return;
+
+ const credits = prompt("Enter credit units:", row.credit_units);
+ if (credits === null) return;
+
+ try {
+  const result = await api(
+   "/admin/results/" + encodeURIComponent(id),
+   "PATCH",
+   { marks, credit_units: credits }
+  );
+
+  alert(result.message);
+  await loadResults();
+
+ } catch (err) {
+  alert(err.message);
+ }
+};
+
+// ======================================================
+// PUBLICATION
+// ======================================================
+
+async function publicationAction(action) {
+ const registration_number = $("publishReg").value.trim();
+ const academic_year = $("publishYear").value.trim();
+ const semester = $("publishSemester").value.trim();
+
+ if (!registration_number || !academic_year || !semester) {
+  showMessage(
+   "publicationMessage",
+   "Enter registration number, academic year and semester.",
+   "error"
+  );
+  return;
+ }
+
+ try {
+  const result = await api(
+   "/admin/results/" + action,
+   "POST",
+   { registration_number, academic_year, semester }
+  );
+
+  showMessage(
+   "publicationMessage",
+   result.message + " Records affected: " +
+   (result.published ?? result.unpublished ?? 0)
+  );
+
+  await loadResults();
+
+ } catch (err) {
+  showMessage("publicationMessage", err.message, "error");
+ }
+}
+
+$("publishButton").addEventListener("click", () => publicationAction("publish"));
+$("unpublishButton").addEventListener("click", () => publicationAction("unpublish"));
+
+// ======================================================
+// FEES
+// ======================================================
+
+$("feesForm").addEventListener("submit", async event => {
+ event.preventDefault();
+
+ const button = event.submitter;
+ setBusy(button, true, "SAVING...");
+
+ try {
+  const data = formData(event.currentTarget);
+
+  const result = await api("/admin/fees", "POST", data);
+
+  showMessage("feesMessage", result.message);
+  event.currentTarget.reset();
+
+  await loadFees();
+  await loadDashboard();
+
+ } catch (err) {
+  showMessage("feesMessage", err.message, "error");
+ } finally {
+  setBusy(button, false);
+ }
 });
 
-function renderResults(){
- document.getElementById("resultRows").innerHTML=results.map(r=>
- `<tr><td>${escapeHTML(r.reg)}</td><td>${escapeHTML(r.unit)}</td><td>${escapeHTML(r.year)}</td><td>${escapeHTML(r.semester)}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td></tr>`
- ).join("");
- document.getElementById("resultCount").textContent=results.length;
- document.getElementById("averageMark").textContent=results.length?
- (results.reduce((a,r)=>a+r.mark,0)/results.length).toFixed(2)+"%":"—";
-}
+$("loadFees").addEventListener("click", loadFees);
 
-function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,c=>({
- "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
- }[c]));
-}
+async function loadFees() {
+ $("feesTable").innerHTML =
+  '<tr><td colspan="7" class="empty">Loading fees records...</td></tr>';
 
-function weightedCGPA(records){
- const credits=records.reduce((a,r)=>a+r.credits,0);
- if(!credits)return 0;
- return records.reduce((a,r)=>a+r.gp*r.credits,0)/credits;
-}
+ try {
+  const result = await api("/admin/fees");
+  currentFees = result.fees || [];
 
-function prepareTranscript(){
- const reg=document.getElementById("transcriptReg").value.trim();
- const s=students.find(x=>x.reg===reg);
- const data=results.filter(x=>x.reg===reg);
- const out=document.getElementById("transcriptContent");
- if(!s){out.textContent="Student not found in the current browser session.";return;}
- if(!data.length){out.textContent="No examination results are recorded for this student.";return;}
- const cgpa=weightedCGPA(data);
- const distinction=s.award==="Diploma"?cgpa>=4.40:cgpa>=4.30;
- const grouped={};
- data.forEach(r=>{
-  const key=r.year+" — "+r.semester;
-  (grouped[key]??=[]).push(r);
- });
- let html=`<h3>STUDENT PARTICULARS</h3>
- <p><strong>Name:</strong> ${escapeHTML(s.name)}</p>
- <p><strong>Registration Number:</strong> ${escapeHTML(s.reg)}</p>
- <p><strong>Programme:</strong> ${escapeHTML(s.programme)}</p>
- <p><strong>Award:</strong> ${escapeHTML(s.award)}</p>
- <p><strong>Academic Year:</strong> ${escapeHTML(s.year)}</p>
- <h3>ACADEMIC PERFORMANCE</h3>`;
- for(const [period,records] of Object.entries(grouped)){
-  html+=`<h4>${escapeHTML(period)}</h4><table><thead><tr><th>Code</th><th>Course Unit</th><th>CU</th><th>Marks</th><th>Grade</th><th>GP</th></tr></thead><tbody>`;
-  records.forEach(r=>{
-   html+=`<tr><td>${escapeHTML(r.code)}</td><td>${escapeHTML(r.unit)}</td><td>${r.credits}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td></tr>`;
-  });
-  html+="</tbody></table>";
+  $("totalFees").textContent = money(result.totals.fee_amount);
+  $("totalPaid").textContent = money(result.totals.amount_paid);
+  $("totalOutstanding").textContent = money(result.totals.balance);
+  $("paymentRecords").textContent = result.total;
+
+  renderFees();
+
+ } catch (err) {
+  $("feesTable").innerHTML =
+   `<tr><td colspan="7" class="empty">${escapeHTML(err.message)}</td></tr>`;
  }
- html+=`<h3>OVERALL ACADEMIC SUMMARY</h3>
- <p><strong>CGPA:</strong> ${cgpa.toFixed(2)}</p>
- <p><strong>Classification:</strong> ${distinction?"DISTINCTION":"Classification pending institutional regulations"}</p>
- <p style="margin-top:60px">__________________________ &nbsp;&nbsp;&nbsp; __________________________</p>
- <p>Academic Registrar &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; Official Stamp</p>
- <p style="font-size:11px;margin-top:35px">This is a preliminary system-generated statement. It becomes an official transcript only after institutional verification and authorization.</p>`;
- out.innerHTML=html;
 }
 
-function prepareLedger(){
- const reg=document.getElementById("ledgerReg").value.trim();
- const data=results.filter(r=>r.reg===reg);
- document.getElementById("ledgerRows").innerHTML=data.map(r=>
- `<tr><td>${escapeHTML(r.code)} — ${escapeHTML(r.unit)}</td><td>${r.credits}</td><td>${r.mark}</td><td>${r.grade}</td><td>${r.gp}</td><td>${escapeHTML(r.semester)}</td></tr>`
- ).join("");
- if(!data.length) document.getElementById("ledgerRows").innerHTML="<tr><td colspan='6'>No results found in this browser session.</td></tr>";
+function renderFees() {
+ const search = $("feesSearch").value.toLowerCase();
+
+ const rows = currentFees.filter(row =>
+  String(row.registration_number || "").toLowerCase().includes(search)
+ );
+
+ $("feesTable").innerHTML = rows.length
+  ? rows.map(row => `
+   <tr>
+    <td>${escapeHTML(row.registration_number)}</td>
+    <td>${escapeHTML(row.student_name || "—")}</td>
+    <td>${escapeHTML(row.details || "—")}</td>
+    <td>${money(row.fee_amount)}</td>
+    <td>${money(row.amount_paid)}</td>
+    <td><strong>${money(row.balance)}</strong></td>
+    <td>${escapeHTML(row.transaction_date || "—")}</td>
+   </tr>
+  `).join("")
+  : '<tr><td colspan="7" class="empty">No fee records found.</td></tr>';
 }
+
+$("feesSearch").addEventListener("input", renderFees);
+
+// ======================================================
+// ACADEMIC DOCUMENTS
+// ======================================================
+
+async function generateDocument(type) {
+ const registration = $("reportRegistration").value.trim();
+
+ if (!registration) {
+  showMessage("reportMessage", "Enter the student registration number.", "error");
+  return;
+ }
+
+ const button = type === "transcript"
+  ? $("transcriptButton")
+  : $("ledgerButton");
+
+ setBusy(button, true, "GENERATING...");
+
+ try {
+  const result = await api(
+   "/admin/" + type + "?registration_number=" +
+   encodeURIComponent(registration)
+  );
+
+  const rows = result.results || [];
+
+  if (!rows.length) {
+   showMessage(
+    "reportMessage",
+    "No published results are available for this student.",
+    "error"
+   );
+   return;
+  }
+
+  const title = type === "transcript"
+   ? "OFFICIAL ACADEMIC TRANSCRIPT"
+   : "ACADEMIC MARKS LEDGER";
+
+  const student = currentStudents.find(
+   s => s.registration_number === registration
+  );
+
+  $("documentOutput").innerHTML = `
+   <div class="document-head">
+    <h2>${escapeHTML(INSTITUTION_NAME)}</h2>
+    <p>ACADEMIC REGISTRY</p>
+    <h3>${title}</h3>
+   </div>
+   <p><strong>Registration Number:</strong> ${escapeHTML(registration)}</p>
+   <p><strong>Programme:</strong> ${escapeHTML(student?.programme || "—")}</p>
+   <p><strong>Academic Records:</strong> ${rows.length} published course units</p>
+
+   <div class="table-wrap">
+    <table>
+     <thead>
+      <tr>
+       <th>Year</th><th>Semester</th><th>Course Code</th>
+       <th>Course Unit</th><th>Credits</th><th>Marks</th><th>Grade</th>
+      </tr>
+     </thead>
+     <tbody>
+      ${rows.map(row => `
+       <tr>
+        <td>${escapeHTML(row.academic_year)}</td>
+        <td>${escapeHTML(row.semester)}</td>
+        <td>${escapeHTML(row.course_unit_code)}</td>
+        <td>${escapeHTML(row.course_unit_name)}</td>
+        <td>${escapeHTML(row.credit_units)}</td>
+        <td>${escapeHTML(row.marks)}</td>
+        <td>${escapeHTML(row.grade)}</td>
+       </tr>
+      `).join("")}
+     </tbody>
+    </table>
+   </div>
+
+   <div style="margin-top:25px">
+    <h3>Academic Performance</h3>
+    <p><strong>CGPA:</strong> ${escapeHTML(result.cgpa ?? "—")}</p>
+   </div>
+
+   <div style="margin-top:55px;display:flex;justify-content:space-between;gap:20px">
+    <div>_________________________<br>Academic Registrar</div>
+    <div>_________________________<br>Official Stamp</div>
+   </div>
+   <p style="text-align:center;margin-top:35px;font-size:10px;color:#718096">
+    END OF OFFICIAL ACADEMIC RECORD
+   </p>
+  `;
+
+  showMessage("reportMessage", "Academic document generated successfully.");
+
+ } catch (err) {
+  showMessage("reportMessage", err.message, "error");
+ } finally {
+  setBusy(button, false);
+ }
+}
+
+const INSTITUTION_NAME =
+ "UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION";
+
+$("transcriptButton").addEventListener("click", () => generateDocument("transcript"));
+$("ledgerButton").addEventListener("click", () => generateDocument("ledger"));
+$("printButton").addEventListener("click", () => window.print());
+
+// ======================================================
+// INITIAL SECURITY CHECK
+// ======================================================
+
+(async function restoreSession() {
+ try {
+  const user = await account.get();
+  await refreshJWT();
+
+  $("userEmail").textContent = user.email || "Administrator";
+  $("loginPage").classList.add("hidden");
+  $("application").classList.remove("hidden");
+
+  await loadDashboard();
+
+ } catch {
+  // No active session: show login.
+ }
+})();
 </script>
+
 </body>
 </html>
