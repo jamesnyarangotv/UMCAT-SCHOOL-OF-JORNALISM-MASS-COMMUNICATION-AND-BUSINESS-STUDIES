@@ -1,0 +1,13 @@
+{
+  "name": "umcat-academic-backend",
+  "version": "1.0.0",
+  "description": "UMCAT School of Journalism and Mass Communication Academic Portal Backend",
+  "main": "index.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "node-appwrite": "^20.0.0"
+  }
+}
