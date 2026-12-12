@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#711522">
+<title>UMCAT | Student Academic Management System</title>
+<style>
+:root {
+  --maroon:#711522;
+  --navy:#10264b;
+  --gold:#c8a34a;
+  --bg:#f3f5f9;
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  font-family:Arial,sans-serif;
+  background:var(--bg);
+  color:#263247;
+}
+header {
+  background:var(--navy);
+  color:white;
+  padding:22px 30px;
+  border-bottom:4px solid var(--gold);
+}
+header h1 {font-size:24px}
+header p {font-size:12px;margin-top:6px;color:#ddd}
+.layout {display:flex;min-height:calc(100vh - 80px)}
+aside {
+  width:245px;
+  background:#fff;
+  padding:22px 12px;
+  border-right:1px solid #ddd;
+}
+aside h3 {
+  color:var(--maroon);
+  padding:10px;
+  font-size:13px;
+}
+nav a {
+  display:block;
+  padding:13px;
+  margin:4px 0;
+  text-decoration:none;
+  color:#263247;
+  border-radius:5px;
+  font-size:14px;
+}
+nav a:hover,nav a.active {
+  background:#f5e9ec;
+  color:var(--maroon);
+  font-weight:bold;
+}
+main {flex:1;padding:28px;min-width:0}
+.welcome {
+  background:linear-gradient(110deg,var(--maroon),var(--navy));
+  color:white;
+  padding:30px;
+  border-radius:9px;
+  margin-bottom:25px;
+}
+.welcome h2 {font-size:25px}
+.welcome p {margin-top:10px;color:#eee;font-size:14px}
+.cards {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:16px;
+  margin-bottom:25px;
+}
+.card {
+  background:white;
+  padding:22px;
+  border-radius:8px;
+  border:1px solid #e5e7eb;
+}
+.card h3 {font-size:28px;color:var(--navy)}
+.card p {font-size:13px;color:#777;margin-top:8px}
+.panel {
+  background:white;
+  border-radius:8px;
+  padding:22px;
+  margin-bottom:22px;
+  border:1px solid #e5e7eb;
+}
+.panel h2 {
+  font-size:17px;
+  color:var(--navy);
+  margin-bottom:16px;
+}
+table {width:100%;border-collapse:collapse}
+th,td {
+  text-align:left;
+  padding:13px;
+  border-bottom:1px solid #eee;
+  font-size:13px;
+}
+th {background:#f5f6f9;color:#596579}
+.actions {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:12px;
+}
+button {
+  border:0;
+  background:var(--maroon);
+  color:white;
+  padding:13px;
+  border-radius:5px;
+  cursor:pointer;
+}
+button:hover {background:#4d0c18}
+footer {
+  padding:20px;
+  text-align:center;
+  color:#777;
+  font-size:12px;
+}
+@media(max-width:900px) {
+  .cards {grid-template-columns:repeat(2,1fr)}
+  .actions {grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:650px) {
+  .layout {display:block}
+  aside {width:100%;border-bottom:1px solid #ddd}
+  main {padding:15px}
+  .cards {grid-template-columns:1fr 1fr}
+  .actions {grid-template-columns:1fr}
+  header {padding:18px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>UMCAT</h1>
+  <p>SCHOOL OF JOURNALISM, MASS COMMUNICATION AND BUSINESS STUDIES</p>
+  <p>STUDENT ACADEMIC RESULTS MANAGEMENT SYSTEM</p>
+</header>
+
+<div class="layout">
+
+<aside>
+  <h3>ACADEMIC ADMINISTRATION</h3>
+  <nav>
+    <a href="#dashboard" class="active">Dashboard</a>
+    <a href="#students">Student Management</a>
+    <a href="#programmes">Academic Programmes</a>
+    <a href="#results">Examination Results</a>
+    <a href="#timetable">Examination Timetables</a>
+    <a href="#ledger">Marks Ledger</a>
+    <a href="#registers">Academic Registers</a>
+    <a href="#transcripts">Transcripts</a>
+    <a href="#settings">System Settings</a>
+  </nav>
+</aside>
+
+<main id="dashboard">
+
+<section class="welcome">
+  <h2>Academic Administration Dashboard</h2>
+  <p>Welcome to the UMCAT Student Academic Management System.</p>
+  <p>Centralised management of student records, examinations and academic performance.</p>
+</section>
+
+<section class="cards">
+  <div class="card"><h3 id="studentCount">0</h3><p>Registered Students</p></div>
+  <div class="card"><h3 id="programmeCount">0</h3><p>Academic Programmes</p></div>
+  <div class="card"><h3 id="examCount">0</h3><p>Examinations</p></div>
+  <div class="card"><h3 id="resultCount">0</h3><p>Approved Results</p></div>
+</section>
+
+<section class="panel" id="students">
+  <h2>Student Management</h2>
+  <p>Student registration and academic profiles will be managed here.</p>
+</section>
+
+<section class="panel" id="programmes">
+  <h2>Academic Programmes</h2>
+  <table>
+    <thead>
+      <tr><th>Level</th><th>Academic Structure</th><th>Status</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>Certificate</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
+      <tr><td>Diploma</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
+      <tr><td>Degree</td><td>Year and Semester</td><td>Awaiting setup</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section class="panel" id="results">
+  <h2>Examination Results</h2>
+  <p>Results entry, automatic grade calculation and approval will be implemented in the results module.</p>
+</section>
+
+<section class="panel" id="timetable">
+  <h2>Examination Timetables</h2>
+  <p>Examination dates, venues, sessions and invigilators will be managed here.</p>
+</section>
+
+<section class="panel" id="ledger">
+  <h2>Academic Marks Ledger</h2>
+  <p>Student marks and semester performance records will be maintained here.</p>
+</section>
+
+<section class="panel" id="registers">
+  <h2>Academic Registers</h2>
+  <p>Student lists, course registers and examination attendance records.</p>
+</section>
+
+<section class="panel" id="transcripts">
+  <h2>Transcripts and Academic Reports</h2>
+  <p>Official academic transcripts and printable examination reports.</p>
+</section>
+
+<section class="panel" id="settings">
+  <h2>System Settings</h2>
+  <p>Academic years, semesters, grading policies and institutional configuration.</p>
+</section>
+
+</main>
+</div>
+
+<footer>
+  &copy; <span id="year"></span> UMCAT | Student Academic Management System
+</footer>
+
+<script>
+document.getElementById("year").textContent =
+  new Date().getFullYear();
+
+document.querySelectorAll("nav a").forEach(link => {
+  link.addEventListener("click", function() {
+    document.querySelectorAll("nav a").forEach(item =>
+      item.classList.remove("active")
+    );
+    this.classList.add("active");
+  });
+});
+</script>
+
+</body>
+</html>
