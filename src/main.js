@@ -48,7 +48,3 @@ module.exports = async ({ req, res, log, error }) => {
     }, 500);
   }
 };
-
-
-
-Important
