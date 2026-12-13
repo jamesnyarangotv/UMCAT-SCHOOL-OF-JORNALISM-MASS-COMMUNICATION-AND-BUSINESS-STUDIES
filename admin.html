@@ -4,17 +4,17 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>UMCAT Administration</title>
-<script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
+<script src="https://cdn.jsdelivr.net/npm/appwrite@29.0.0"></script>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f1f4f8;color:#202b3c;font-family:Arial,sans-serif}
 header{background:#102b50;color:white;padding:20px}
 header h2{margin:0;font-size:20px}
 header p{margin:7px 0 0;color:#d4deeb}
-.login{max-width:420px;margin:65px auto;background:white;padding:28px;border-radius:10px;box-shadow:0 3px 15px #0002}
+.login{max-width:420px;margin:55px auto;background:white;padding:28px;border-radius:10px;box-shadow:0 3px 15px #0002}
 input,select{width:100%;padding:11px;margin:7px 0 13px;border:1px solid #ccd3dd;border-radius:5px}
 button{background:#164477;color:white;border:0;padding:11px 15px;border-radius:5px;cursor:pointer;margin:3px}
-button:hover{opacity:.85}
+button:disabled{opacity:.5;cursor:wait}
 .danger{background:#b52d35}
 .secondary{background:#64748b}
 .layout{display:flex;min-height:85vh}
@@ -24,8 +24,7 @@ nav button.active,nav button:hover{background:#294f79}
 main{padding:22px;flex:1;min-width:0}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:20px}
 .card,.panel{background:white;padding:19px;border-radius:8px;box-shadow:0 2px 8px #0001}
-.card{margin-bottom:5px}
-.card strong{display:block;font-size:25px;margin-top:10px}
+.card strong{display:block;font-size:24px;margin-top:10px}
 .panel{margin-bottom:20px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
 .tablewrap{overflow-x:auto}
@@ -36,9 +35,10 @@ th{background:#eaf0f7}
 #message{padding:12px;margin:12px 0;border-radius:5px;white-space:pre-wrap}
 .error{background:#fee2e2;color:#991b1b}
 .success{background:#dcfce7;color:#166534}
+#loginMessage{padding:10px;white-space:pre-wrap;font-size:14px}
 @media(max-width:650px){
- .layout{display:block}nav{width:100%;display:flex;flex-wrap:wrap}
- nav button{width:auto}main{padding:12px}
+.layout{display:block}nav{width:100%;display:flex;flex-wrap:wrap}
+nav button{width:auto}main{padding:12px}
 }
 </style>
 </head>
@@ -123,9 +123,7 @@ th{background:#eaf0f7}
 <h3>Registered Students</h3>
 <input id="studentSearch" placeholder="Search by name or registration number" oninput="renderStudents()">
 <div class="tablewrap"><table>
-<thead><tr>
-<th>Registration</th><th>Name</th><th>Programme</th><th>Year</th><th>Phone</th><th>Status</th><th>Actions</th>
-</tr></thead>
+<thead><tr><th>Registration</th><th>Name</th><th>Programme</th><th>Year</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
 <tbody id="studentRows"></tbody>
 </table></div>
 </div>
@@ -157,9 +155,7 @@ th{background:#eaf0f7}
 <h3>Fee Records</h3>
 <input id="feeSearch" placeholder="Search fee records" oninput="renderFees()">
 <div class="tablewrap"><table>
-<thead><tr>
-<th>Registration</th><th>Student</th><th>Total Fees</th><th>Paid</th><th>Balance</th><th>Date</th><th>Actions</th>
-</tr></thead>
+<thead><tr><th>Registration</th><th>Student</th><th>Total Fees</th><th>Paid</th><th>Balance</th><th>Date</th><th>Actions</th></tr></thead>
 <tbody id="feeRows"></tbody>
 </table></div>
 </div>
@@ -195,9 +191,7 @@ th{background:#eaf0f7}
 <h3>Student Results</h3>
 <input id="resultSearch" placeholder="Search by registration number" oninput="renderResults()">
 <div class="tablewrap"><table>
-<thead><tr>
-<th>Registration</th><th>Unit Code</th><th>Unit Name</th><th>Marks</th><th>Grade</th><th>GPA</th><th>CGPA</th><th>Actions</th>
-</tr></thead>
+<thead><tr><th>Registration</th><th>Unit Code</th><th>Unit Name</th><th>Marks</th><th>Grade</th><th>GPA</th><th>CGPA</th><th>Actions</th></tr></thead>
 <tbody id="resultRows"></tbody>
 </table></div>
 </div>
@@ -227,16 +221,13 @@ th{background:#eaf0f7}
 </div>
 
 <script>
-const {Client,Account,TablesDB,ID,Query}=Appwrite;
+(function(){
+"use strict";
 
-const client=new Client()
- .setEndpoint("https://fra.cloud.appwrite.io/v1")
- .setProject("6b1d3fcb003bd5301f47");
+const PROJECT_ID="6b1d3fcb003bd5301f47";
+const ENDPOINT="https://fra.cloud.appwrite.io/v1";
+const DATABASE_ID="tablesdb";
 
-const account=new Account(client);
-const db=new TablesDB(client);
-
-const DATABASE="tablesdb";
 const TABLES={
  students:"6b1d410a00129f615a27",
  fees:"6b1d45fd003461fc704a",
@@ -244,85 +235,126 @@ const TABLES={
 };
 
 let students=[],fees=[],results=[];
+let account,db,ID,Query;
 
-function showMessage(text,isError=false){
- const box=document.getElementById("message");
- box.textContent=text;
+const $=id=>document.getElementById(id);
+
+function errorText(err){
+ const parts=[];
+ if(err && err.message)parts.push(err.message);
+ if(err && err.code)parts.push("Code: "+err.code);
+ if(err && err.type)parts.push("Type: "+err.type);
+ if(err && err.response)parts.push("Response: "+JSON.stringify(err.response));
+ return parts.join("\n")||String(err);
+}
+
+function loginMessage(message,isError=false){
+ $("loginMessage").textContent=message;
+ $("loginMessage").style.color=isError?"#b42318":"#166534";
+}
+
+function showMessage(message,isError=false){
+ const box=$("message");
+ box.textContent=message;
  box.className=isError?"error":"success";
  box.classList.remove("hidden");
 }
 
-function loginMessage(text,isError=false){
- const box=document.getElementById("loginMessage");
- box.textContent=text;
- box.style.color=isError?"#b42318":"#166534";
+function initialize(){
+ if(!window.Appwrite){
+  loginMessage("Appwrite SDK did not load. Check your internet connection and refresh this page.",true);
+  throw new Error("Appwrite SDK is not available.");
+ }
+ const client=new Appwrite.Client();
+ client.setEndpoint(ENDPOINT).setProject(PROJECT_ID);
+ account=new Appwrite.Account(client);
+ db=new Appwrite.TablesDB(client);
+ ID=Appwrite.ID;
+ Query=Appwrite.Query;
 }
 
-document.getElementById("loginForm").addEventListener("submit",async e=>{
+function friendlyError(err){
+ const msg=errorText(err);
+ if(/Failed to fetch|NetworkError|Load failed/i.test(msg)){
+  return "The browser could not complete the Appwrite request.\nCheck that this website is opened at nyarangojames245.github.io and that this exact hostname is registered under Appwrite > Apps.\nAlso check the browser Console for a CORS or network error.";
+ }
+ if(err && err.code===401){
+  return "Email or password is incorrect, or the administrator session is not valid.\nPlease check the administrator email and password.";
+ }
+ if(err && err.code===403){
+  return "Appwrite denied access. Check the permissions on the relevant table.";
+ }
+ return msg;
+}
+
+$("loginForm").addEventListener("submit",async function(e){
  e.preventDefault();
- const button=document.getElementById("loginButton");
+ const button=$("loginButton");
  button.disabled=true;
- button.textContent="SIGNING IN...";
- loginMessage("Connecting to Appwrite...");
+ button.textContent="CONNECTING...";
+ loginMessage("Connecting to UMCAT Appwrite project...");
+
  try{
   await account.createEmailPasswordSession({
-   email:document.getElementById("email").value.trim(),
-   password:document.getElementById("password").value
+   email:$("email").value.trim(),
+   password:$("password").value
   });
-  loginMessage("Login successful.");
-  await openPortal();
+  loginMessage("Login successful. Loading dashboard...");
+  $("login").classList.add("hidden");
+  $("portal").classList.remove("hidden");
+  await refreshAll();
  }catch(err){
-  loginMessage("Login failed: "+(err.message||"Unknown error")+
-   (err.code?" | Error code: "+err.code:""),true);
+  loginMessage("LOGIN ERROR\n"+friendlyError(err),true);
  }finally{
   button.disabled=false;
   button.textContent="SIGN IN";
  }
 });
 
-async function openPortal(){
- document.getElementById("login").classList.add("hidden");
- document.getElementById("portal").classList.remove("hidden");
- await refreshAll();
-}
-
 async function loadTable(name){
- let all=[];
- let offset=0;
+ const all=[];
+ let cursor=null;
+
  while(true){
+  const queries=[Query.limit(100)];
+  if(cursor)queries.push(Query.cursorAfter(cursor));
+
   const response=await db.listRows({
-   databaseId:DATABASE,
+   databaseId:DATABASE_ID,
    tableId:TABLES[name],
-   queries:[Query.limit(100),Query.offset(offset)]
+   queries:queries
   });
+
   const rows=response.rows||[];
-  all=all.concat(rows);
+  all.push(...rows);
+
   if(rows.length<100)break;
-  offset+=100;
+  cursor=rows[rows.length-1].$id;
  }
  return all;
 }
 
-async function refreshAll(){
- const status=document.getElementById("systemStatus");
- status.textContent="Loading records...";
+window.refreshAll=async function(){
+ $("systemStatus").textContent="Loading student, fee and results records...";
  try{
-  [students,fees,results]=await Promise.all([
+  const data=await Promise.all([
    loadTable("students"),
    loadTable("fees"),
    loadTable("results")
   ]);
+  students=data[0];
+  fees=data[1];
+  results=data[2];
   renderStudents();
   renderFees();
   renderResults();
   updateDashboard();
-  status.textContent="Connected. Student, fees and results records loaded.";
+  $("systemStatus").textContent="Connected. All records loaded successfully.";
  }catch(err){
-  status.textContent="Database error: "+err.message;
-  showMessage("Could not load records: "+err.message+
-   ". Check the authenticated user's table permissions.",true);
+  $("systemStatus").textContent="Database connection error: "+friendlyError(err);
+  showMessage("Could not load records.\n"+friendlyError(err),true);
  }
-}
+};
 
 function money(value){
  return "UGX "+Number(value||0).toLocaleString("en-US");
@@ -343,9 +375,7 @@ function updateDashboard(){
   reportCollected:money(collected),
   reportBalance:money(outstanding)
  };
- Object.entries(values).forEach(([id,value])=>{
-  document.getElementById(id).textContent=value;
- });
+ Object.entries(values).forEach(([id,value])=>$(id).textContent=value);
 }
 
 function safe(value){
@@ -354,66 +384,62 @@ function safe(value){
  }[c]));
 }
 
-function renderStudents(){
- const q=(document.getElementById("studentSearch").value||"").toLowerCase();
+function actionButtons(type,id){
+ return '<button type="button" onclick="editRecord(\''+type+'\',\''+safe(id)+'\')">Edit</button>'+
+ '<button type="button" class="danger" onclick="deleteRecord(\''+type+'\',\''+safe(id)+'\')">Delete</button>';
+}
+
+window.renderStudents=function(){
+ const q=($("studentSearch").value||"").toLowerCase();
  const filtered=students.filter(s=>
   [s.registration_number,s.full_name,s.programme,s.phone]
-   .some(v=>String(v||"").toLowerCase().includes(q))
+  .some(v=>String(v||"").toLowerCase().includes(q))
  );
- document.getElementById("studentRows").innerHTML=filtered.map(s=>`
- <tr>
- <td>${safe(s.registration_number)}</td>
- <td>${safe(s.full_name)}</td>
- <td>${safe(s.programme)}</td>
- <td>${safe(s.academic_year)}</td>
- <td>${safe(s.phone)}</td>
- <td>${safe(s.account_status)}</td>
- <td>
- <button onclick="editRecord('students','${safe(s.$id)}')">Edit</button>
- <button class="danger" onclick="deleteRecord('students','${safe(s.$id)}')">Delete</button>
- </td></tr>`).join("");
-}
+ $("studentRows").innerHTML=filtered.map(s=>
+  '<tr><td>'+safe(s.registration_number)+'</td>'+
+  '<td>'+safe(s.full_name)+'</td>'+
+  '<td>'+safe(s.programme)+'</td>'+
+  '<td>'+safe(s.academic_year)+'</td>'+
+  '<td>'+safe(s.phone)+'</td>'+
+  '<td>'+safe(s.account_status)+'</td>'+
+  '<td>'+actionButtons("students",s.$id)+'</td></tr>'
+ ).join("");
+};
 
-function renderFees(){
- const q=(document.getElementById("feeSearch").value||"").toLowerCase();
+window.renderFees=function(){
+ const q=($("feeSearch").value||"").toLowerCase();
  const filtered=fees.filter(f=>
   [f.registration_number,f.student_name,f.details]
-   .some(v=>String(v||"").toLowerCase().includes(q))
+  .some(v=>String(v||"").toLowerCase().includes(q))
  );
- document.getElementById("feeRows").innerHTML=filtered.map(f=>`
- <tr>
- <td>${safe(f.registration_number)}</td>
- <td>${safe(f.student_name)}</td>
- <td>${safe(f.fee_amount)}</td>
- <td>${safe(f.amount_paid)}</td>
- <td>${safe(f.balance)}</td>
- <td>${safe(f.transaction_date)}</td>
- <td>
- <button onclick="editRecord('fees','${safe(f.$id)}')">Edit</button>
- <button class="danger" onclick="deleteRecord('fees','${safe(f.$id)}')">Delete</button>
- </td></tr>`).join("");
-}
+ $("feeRows").innerHTML=filtered.map(f=>
+  '<tr><td>'+safe(f.registration_number)+'</td>'+
+  '<td>'+safe(f.student_name)+'</td>'+
+  '<td>'+safe(f.fee_amount)+'</td>'+
+  '<td>'+safe(f.amount_paid)+'</td>'+
+  '<td>'+safe(f.balance)+'</td>'+
+  '<td>'+safe(f.transaction_date)+'</td>'+
+  '<td>'+actionButtons("fees",f.$id)+'</td></tr>'
+ ).join("");
+};
 
-function renderResults(){
- const q=(document.getElementById("resultSearch").value||"").toLowerCase();
+window.renderResults=function(){
+ const q=($("resultSearch").value||"").toLowerCase();
  const filtered=results.filter(r=>
   [r.registration_number,r.course_unit_code,r.course_unit_name]
-   .some(v=>String(v||"").toLowerCase().includes(q))
+  .some(v=>String(v||"").toLowerCase().includes(q))
  );
- document.getElementById("resultRows").innerHTML=filtered.map(r=>`
- <tr>
- <td>${safe(r.registration_number)}</td>
- <td>${safe(r.course_unit_code)}</td>
- <td>${safe(r.course_unit_name)}</td>
- <td>${safe(r.marks)}</td>
- <td>${safe(r.grade)}</td>
- <td>${safe(r.gpa)}</td>
- <td>${safe(r.cgpa)}</td>
- <td>
- <button onclick="editRecord('results','${safe(r.$id)}')">Edit</button>
- <button class="danger" onclick="deleteRecord('results','${safe(r.$id)}')">Delete</button>
- </td></tr>`).join("");
-}
+ $("resultRows").innerHTML=filtered.map(r=>
+  '<tr><td>'+safe(r.registration_number)+'</td>'+
+  '<td>'+safe(r.course_unit_code)+'</td>'+
+  '<td>'+safe(r.course_unit_name)+'</td>'+
+  '<td>'+safe(r.marks)+'</td>'+
+  '<td>'+safe(r.grade)+'</td>'+
+  '<td>'+safe(r.gpa)+'</td>'+
+  '<td>'+safe(r.cgpa)+'</td>'+
+  '<td>'+actionButtons("results",r.$id)+'</td></tr>'
+ ).join("");
+};
 
 function formFields(form){
  return [...form.elements].filter(el=>el.name&&el.name!=="rowId");
@@ -437,41 +463,50 @@ function getFormData(form,type){
 async function saveRecord(type,form){
  const rowId=form.elements.rowId.value;
  const data=getFormData(form,type);
+
  try{
   if(type==="fees"){
    const total=Number(data.fee_amount||0);
    const paid=Number(data.amount_paid||0);
    if(!data.balance)data.balance=String(Math.max(0,total-paid));
   }
+
   if(rowId){
    await db.updateRow({
-    databaseId:DATABASE,tableId:TABLES[type],rowId,data
+    databaseId:DATABASE_ID,
+    tableId:TABLES[type],
+    rowId:rowId,
+    data:data
    });
   }else{
    await db.createRow({
-    databaseId:DATABASE,tableId:TABLES[type],rowId:ID.unique(),data
+    databaseId:DATABASE_ID,
+    tableId:TABLES[type],
+    rowId:ID.unique(),
+    data:data
    });
   }
+
   resetForm(form.id);
   await refreshAll();
   showMessage(type.toUpperCase()+" record saved successfully.");
  }catch(err){
-  showMessage("Save failed: "+err.message,true);
+  showMessage("SAVE FAILED\n"+friendlyError(err),true);
  }
 }
 
-document.getElementById("studentForm").addEventListener("submit",e=>{
+$("studentForm").addEventListener("submit",e=>{
  e.preventDefault();saveRecord("students",e.target);
 });
-document.getElementById("feeForm").addEventListener("submit",e=>{
+$("feeForm").addEventListener("submit",e=>{
  e.preventDefault();saveRecord("fees",e.target);
 });
-document.getElementById("resultForm").addEventListener("submit",e=>{
+$("resultForm").addEventListener("submit",e=>{
  e.preventDefault();saveRecord("results",e.target);
 });
 
-function resetForm(id){
- const form=document.getElementById(id);
+window.resetForm=function(id){
+ const form=$(id);
  form.reset();
  form.elements.rowId.value="";
  const titles={
@@ -479,40 +514,40 @@ function resetForm(id){
   feeForm:"Record Fee Payment",
   resultForm:"Enter Student Results"
  };
- document.getElementById(id.replace("Form","FormTitle")).textContent=titles[id];
-}
+ $(id.replace("Form","FormTitle")).textContent=titles[id];
+};
 
-function editRecord(type,id){
+window.editRecord=function(type,id){
  const collection=type==="students"?students:type==="fees"?fees:results;
  const record=collection.find(r=>r.$id===id);
  if(!record)return;
- const form=document.getElementById(
-  type==="students"?"studentForm":
-  type==="fees"?"feeForm":"resultForm"
- );
+
+ const form=$(type==="students"?"studentForm":type==="fees"?"feeForm":"resultForm");
  form.elements.rowId.value=record.$id;
  formFields(form).forEach(el=>el.value=record[el.name]??"");
- document.getElementById(form.id.replace("Form","FormTitle")).textContent="Edit Record";
+ $(form.id.replace("Form","FormTitle")).textContent="Edit Record";
  showPage(type);
  form.scrollIntoView({behavior:"smooth"});
-}
+};
 
-async function deleteRecord(type,id){
+window.deleteRecord=async function(type,id){
  if(!confirm("Permanently delete this record?"))return;
  try{
   await db.deleteRow({
-   databaseId:DATABASE,tableId:TABLES[type],rowId:id
+   databaseId:DATABASE_ID,
+   tableId:TABLES[type],
+   rowId:id
   });
   await refreshAll();
   showMessage("Record deleted successfully.");
  }catch(err){
-  showMessage("Delete failed: "+err.message,true);
+  showMessage("DELETE FAILED\n"+friendlyError(err),true);
  }
-}
+};
 
 function showPage(page){
  document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- document.getElementById(page).classList.remove("hidden");
+ $(page).classList.remove("hidden");
  document.querySelectorAll("nav button[data-page]").forEach(b=>{
   b.classList.toggle("active",b.dataset.page===page);
  });
@@ -522,36 +557,39 @@ document.querySelectorAll("nav button[data-page]").forEach(btn=>{
  btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
 
-document.getElementById("logout").addEventListener("click",async()=>{
+$("logout").addEventListener("click",async()=>{
  try{await account.deleteSession("current");}catch(e){}
  location.reload();
 });
 
-function printReport(type){
+window.printReport=function(type){
  const data=type==="students"?students:type==="fees"?fees:results;
  const win=window.open("","_blank","width=950,height=700");
  if(!win){showMessage("Allow pop-ups to print reports.",true);return;}
- win.document.write(`
- <!DOCTYPE html><html><head><title>UMCAT ${type} report</title>
- <style>body{font-family:Arial;padding:25px}h2,h3{text-align:center}
- table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:7px;text-align:left}
- </style></head><body>
- <h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>
- <h3>${type.toUpperCase()} REPORT</h3>
- <table><thead><tr><th>Record</th><th>Details</th></tr></thead><tbody>
- ${data.map(r=>`<tr><td>${safe(r.registration_number)}</td><td>${safe(JSON.stringify(r))}</td></tr>`).join("")}
- </tbody></table></body></html>`);
+
+ win.document.write('<!DOCTYPE html><html><head><title>UMCAT '+type+' report</title>'+
+ '<style>body{font-family:Arial;padding:25px}h2,h3{text-align:center}table{border-collapse:collapse;width:100%}td,th{border:1px solid #aaa;padding:7px;text-align:left}</style>'+
+ '</head><body><h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>'+
+ '<h3>'+type.toUpperCase()+' REPORT</h3><table><thead><tr><th>Registration</th><th>Details</th></tr></thead><tbody>'+
+ data.map(r=>'<tr><td>'+safe(r.registration_number)+'</td><td>'+safe(JSON.stringify(r))+'</td></tr>').join("")+
+ '</tbody></table></body></html>');
  win.document.close();
  win.print();
+};
+
+try{
+ initialize();
+ account.get().then(async()=>{
+  $("login").classList.add("hidden");
+  $("portal").classList.remove("hidden");
+  await refreshAll();
+ }).catch(()=>{
+  $("login").classList.remove("hidden");
+ });
+}catch(err){
+ loginMessage("SYSTEM INITIALIZATION ERROR\n"+errorText(err),true);
 }
 
-(async()=>{
- try{
-  await account.get();
-  await openPortal();
- }catch(e){
-  document.getElementById("login").classList.remove("hidden");
- }
 })();
 </script>
 </body>
