@@ -374,7 +374,7 @@ async function refreshAll() {
 async function loadStudents() {
   $("studentsTable").innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
   try {
-    const data = await api("/students");
+    const data = await api("/admin/students");
     students = data.students || [];
     $("studentCount").textContent = data.total ?? students.length;
     renderStudents();
@@ -410,7 +410,7 @@ $("studentForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const form = Object.fromEntries(new FormData(e.target).entries());
   try {
-    const result = await api("/students","POST",form);
+    const result = await api("/admin/students","POST",form);
     message("appMessage",result.message,false);
     e.target.reset();
     $("studentFormPanel").classList.add("hidden");
@@ -423,7 +423,7 @@ $("studentForm").addEventListener("submit",async e=>{
 async function loadResults() {
   $("resultsTable").innerHTML = '<tr><td colspan="7" class="empty">Loading...</td></tr>';
   try {
-    const data = await api("/results");
+    const data = await api("/admin/results");
     results = data.results || [];
     $("resultCount").textContent = data.total ?? results.length;
     $("pendingCount").textContent = results.filter(r=>r.publication_status!=="published").length;
@@ -473,7 +473,7 @@ $("resultForm").addEventListener("submit",async e=>{
   form.coursework = Number(form.coursework);
   form.examination = Number(form.examination);
   try {
-    const result = await api("/results","POST",form);
+    const result = await api("/admin/results","POST",form);
     message("appMessage",result.message,false);
     e.target.reset();
     previewResult();
@@ -486,7 +486,7 @@ $("resultForm").addEventListener("submit",async e=>{
 async function loadFees() {
   $("feesTable").innerHTML = '<tr><td colspan="3" class="empty">Loading...</td></tr>';
   try {
-    const data = await api("/fees");
+    const data = await api("/admin/fees");
     fees = data.fees || [];
     $("feesCount").textContent = data.total ?? fees.length;
     $("feesTable").innerHTML = fees.length ? fees.map(f=>`
