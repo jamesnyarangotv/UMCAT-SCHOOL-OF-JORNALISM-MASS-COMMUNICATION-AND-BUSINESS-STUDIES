@@ -3,523 +3,500 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>UMCAT | Academic Administration</title>
+<title>UMCAT Administrator Portal</title>
 <script src="https://cdn.jsdelivr.net/npm/appwrite@17.0.0"></script>
 <style>
-:root {
-  --navy:#10264d;
-  --blue:#183b70;
-  --gold:#c6a34a;
-  --bg:#f3f5f9;
-  --white:#fff;
-  --text:#26344b;
-  --muted:#718096;
-  --border:#e5eaf1;
-  --red:#b42332;
-}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);font-family:Arial,sans-serif;color:var(--text)}
-button,input,select{font:inherit}
-button{cursor:pointer}
+body{margin:0;font-family:Arial,sans-serif;background:#f2f4f8;color:#202b3c}
+header{background:#102b50;color:white;padding:20px}
+header h2{margin:0}
+header p{margin:7px 0 0;color:#cbd8e8}
+.login{max-width:420px;margin:70px auto;background:white;padding:30px;border-radius:12px;box-shadow:0 4px 20px #0001}
+input,select{width:100%;padding:11px;margin:7px 0 13px;border:1px solid #ccd3dd;border-radius:6px}
+button{background:#123b70;color:white;border:0;padding:11px 16px;border-radius:6px;cursor:pointer;margin:3px}
+button:hover{opacity:.85}
+.danger{background:#b52d35}
+.secondary{background:#64748b}
+.layout{display:flex;min-height:85vh}
+nav{width:220px;background:#102b50;padding:15px;flex-shrink:0}
+nav button{display:block;width:100%;text-align:left;background:transparent;margin:5px 0}
+nav button.active,nav button:hover{background:#254d7d}
+main{padding:22px;flex:1;min-width:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:15px;margin-bottom:20px}
+.card{background:white;padding:20px;border-radius:9px;box-shadow:0 2px 8px #0001}
+.card strong{font-size:25px;display:block;margin-top:10px}
+.panel{background:white;padding:20px;border-radius:9px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+table{width:100%;border-collapse:collapse;background:white;min-width:650px}
+th,td{padding:11px;border-bottom:1px solid #e5e7eb;text-align:left;font-size:13px}
+th{background:#eaf0f7}
+.tablewrap{overflow-x:auto}
 .hidden{display:none!important}
-.login-page{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-card{background:white;width:100%;max-width:420px;padding:35px;border-radius:12px;box-shadow:0 10px 35px #172b4d18}
-.brand{text-align:center;margin-bottom:28px}
-.brand-mark{width:64px;height:64px;margin:auto auto 14px;background:var(--navy);color:var(--gold);display:grid;place-items:center;font-size:23px;font-weight:bold;border-radius:10px}
-.brand h2{margin:0;color:var(--navy);font-size:19px}
-.brand p{font-size:12px;color:var(--muted);letter-spacing:1px}
-.field{margin:16px 0}
-.field label{display:block;font-size:12px;font-weight:bold;margin-bottom:7px}
-.field input,.field select{width:100%;padding:12px;border:1px solid var(--border);border-radius:6px;outline:none;background:white}
-.field input:focus,.field select:focus{border-color:var(--blue)}
-.btn{border:0;padding:11px 16px;border-radius:6px;font-weight:bold}
-.btn-primary{background:var(--navy);color:white}
-.btn-gold{background:var(--gold);color:#15223b}
-.btn-light{background:#edf1f7;color:var(--navy)}
-.btn-danger{background:#fce8e8;color:#a11}
-.btn-block{width:100%}
-.message{font-size:13px;margin-top:14px;color:var(--red);line-height:1.5}
-.layout{min-height:100vh}
-.sidebar{width:245px;background:var(--navy);color:white;position:fixed;inset:0 auto 0 0;padding:22px 15px;overflow:auto}
-.sidebar-brand{padding:5px 10px 25px;border-bottom:1px solid #ffffff25}
-.sidebar-brand strong{display:block;font-size:16px;line-height:1.5}
-.sidebar-brand small{color:#d8c17d;letter-spacing:1px}
-.nav-label{font-size:10px;color:#aebbd0;margin:25px 10px 10px;letter-spacing:1.5px}
-.nav-btn{width:100%;text-align:left;padding:12px 13px;border:0;border-radius:6px;color:#dce5f2;background:transparent;margin:3px 0;font-size:13px}
-.nav-btn:hover,.nav-btn.active{background:#ffffff18;color:#fff}
-.main{margin-left:245px}
-.topbar{height:70px;background:white;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 28px;position:sticky;top:0;z-index:5}
-.topbar strong{color:var(--navy)}
-.user-info{font-size:12px;color:var(--muted)}
-.content{padding:28px;max-width:1500px;margin:auto}
-.page-title{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:23px}
-.page-title h1{font-size:23px;color:var(--navy);margin:0}
-.page-title p{font-size:12px;color:var(--muted);margin:7px 0 0}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-bottom:22px}
-.stat,.panel{background:white;border:1px solid var(--border);border-radius:9px;padding:20px}
-.stat small{color:var(--muted);font-size:12px}
-.stat h2{margin:12px 0 0;color:var(--navy);font-size:27px}
-.panel{margin-bottom:20px}
-.panel h3{font-size:15px;color:var(--navy);margin:0 0 17px}
-.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px}
-.toolbar input{flex:1;min-width:180px;padding:10px;border:1px solid var(--border);border-radius:6px}
-.table-wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:650px}
-th,td{text-align:left;padding:13px 12px;border-bottom:1px solid var(--border);font-size:12px}
-th{background:#f7f9fc;color:#52627a;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
-td{color:#344258}
-.status{padding:5px 9px;border-radius:20px;background:#fff2d5;color:#805900;font-size:10px}
-.status.published,.status.active{background:#e3f5e9;color:#17643a}
-.status.unpublished{background:#fff0df;color:#955400}
-.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
-.form-grid .field{margin:8px 0 14px}
-.actions{display:flex;gap:8px;flex-wrap:wrap}
-.empty{padding:30px;text-align:center;color:var(--muted);font-size:13px}
-.notice{padding:12px 15px;background:#fff6df;border:1px solid #eedca8;color:#70551b;border-radius:6px;font-size:12px;margin-bottom:18px;line-height:1.6}
-.mobile-menu{display:none}
-@media(max-width:950px){
- .stats{grid-template-columns:repeat(2,1fr)}
- .sidebar{width:215px}
- .main{margin-left:215px}
-}
-@media(max-width:650px){
- .sidebar{display:none;z-index:10;width:250px}
- .sidebar.open{display:block}
- .main{margin-left:0}
- .mobile-menu{display:inline-block}
- .content{padding:17px}
- .topbar{padding:0 15px}
- .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
- .stat{padding:14px}
- .stat h2{font-size:22px}
- .page-title{align-items:flex-start;flex-direction:column}
- .form-grid{grid-template-columns:1fr}
-}
+#message{padding:10px;margin:10px 0;border-radius:5px}
+small{color:#64748b}
+@media(max-width:650px){.layout{display:block}nav{width:100%;display:flex;flex-wrap:wrap}nav button{width:auto}main{padding:12px}}
 </style>
 </head>
 <body>
 
-<section id="loginPage" class="login-page">
- <div class="login-card">
-  <div class="brand">
-   <div class="brand-mark">U</div>
-   <h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>
-   <p>ACADEMIC ADMINISTRATION PORTAL</p>
-  </div>
-  <form id="loginForm">
-   <div class="field">
-    <label>ADMINISTRATOR EMAIL</label>
-    <input id="email" type="email" required autocomplete="username" placeholder="Administrator email">
-   </div>
-   <div class="field">
-    <label>PASSWORD</label>
-    <input id="password" type="password" required autocomplete="current-password" placeholder="Enter password">
-   </div>
-   <button class="btn btn-primary btn-block" id="loginButton">SIGN IN</button>
-   <div id="loginMessage" class="message"></div>
-  </form>
- </div>
+<header>
+<h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>
+<p>Administrator Management Portal</p>
+</header>
+
+<section id="login" class="login">
+<h2>Administrator Login</h2>
+<p>Sign in using your Appwrite administrator account.</p>
+<form id="loginForm">
+<label>Email address</label>
+<input type="email" id="email" required>
+<label>Password</label>
+<input type="password" id="password" required>
+<button type="submit">LOGIN</button>
+</form>
+<div id="loginMessage"></div>
 </section>
 
-<section id="application" class="layout hidden">
- <aside class="sidebar" id="sidebar">
-  <div class="sidebar-brand">
-   <strong>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</strong>
-   <small>ACADEMIC SYSTEM</small>
-  </div>
-  <div class="nav-label">MAIN MENU</div>
-  <button class="nav-btn active" data-page="overview">▦ &nbsp; Dashboard</button>
-  <button class="nav-btn" data-page="students">♙ &nbsp; Students</button>
-  <button class="nav-btn" data-page="results">▤ &nbsp; Results Management</button>
-  <button class="nav-btn" data-page="fees">▣ &nbsp; Fees Management</button>
-  <div class="nav-label">ACADEMIC RECORDS</div>
-  <button class="nav-btn" data-page="reports">▧ &nbsp; Academic Reports</button>
-  <button class="nav-btn" data-page="settings">⚙ &nbsp; System Information</button>
-  <div class="nav-label">ACCOUNT</div>
-  <button class="nav-btn" id="logoutButton">↪ &nbsp; Sign Out</button>
- </aside>
+<div id="portal" class="layout hidden">
+<nav>
+<button class="active" data-page="dashboard">Dashboard</button>
+<button data-page="students">Student Management</button>
+<button data-page="fees">Fees Management</button>
+<button data-page="results">Results Management</button>
+<button data-page="reports">Academic Reports</button>
+<button id="logout" class="danger">Logout</button>
+</nav>
 
- <main class="main">
-  <header class="topbar">
-   <div>
-    <button class="btn btn-light mobile-menu" id="menuButton">☰</button>
-    <strong>UMCAT | ADMINISTRATION</strong>
-   </div>
-   <span class="user-info" id="userEmail">Administrator</span>
-  </header>
+<main>
+<div id="message" class="hidden"></div>
 
-  <div class="content">
-   <section id="overviewPage">
-    <div class="page-title">
-     <div><h1>Administration Dashboard</h1><p>Academic management and institutional records</p></div>
-    </div>
-    <div class="stats">
-     <div class="stat"><small>REGISTERED STUDENTS</small><h2 id="studentCount">—</h2></div>
-     <div class="stat"><small>RESULT RECORDS</small><h2 id="resultCount">—</h2></div>
-     <div class="stat"><small>UNPUBLISHED RESULTS</small><h2 id="pendingCount">—</h2></div>
-     <div class="stat"><small>FEES RECORDS</small><h2 id="feesCount">—</h2></div>
-    </div>
-    <div class="panel">
-     <h3>Academic Administration</h3>
-     <p style="font-size:13px;line-height:1.8;color:#718096">
-      Welcome to the UMCAT Academic Administration System. Use the navigation menu to manage student records, academic results and fees.
-     </p>
-    </div>
-    <div class="notice">
-     Official transcripts and marks ledgers must only be issued after results have been verified and formally published.
-    </div>
-   </section>
-
-   <section id="studentsPage" class="hidden">
-    <div class="page-title">
-     <div><h1>Student Management</h1><p>Registration and student records</p></div>
-     <button class="btn btn-primary" id="showStudentForm">+ Register Student</button>
-    </div>
-    <div id="studentFormPanel" class="panel hidden">
-     <h3>New Student Registration</h3>
-     <form id="studentForm">
-      <div class="form-grid">
-       <div class="field"><label>REGISTRATION NUMBER *</label><input name="registration_number" required></div>
-       <div class="field"><label>PROGRAMME *</label><input name="programme" required></div>
-       <div class="field"><label>ACADEMIC YEAR</label><input name="academic_year" placeholder="2026/2027"></div>
-       <div class="field"><label>SEMESTER</label><input name="semester" placeholder="Semester One"></div>
-       <div class="field"><label>PHONE</label><input name="phone"></div>
-       <div class="field"><label>EMAIL</label><input name="email" type="email"></div>
-       <div class="field"><label>DATE OF BIRTH</label><input name="date_of_birth" type="date"></div>
-       <div class="field"><label>GENDER</label><select name="gender"><option value="">Select</option><option>Male</option><option>Female</option></select></div>
-       <div class="field"><label>NATIONALITY</label><input name="nationality"></div>
-       <div class="field"><label>NATIONAL ID</label><input name="national_id"></div>
-      </div>
-      <div class="actions"><button class="btn btn-primary">Save Student</button><button type="button" class="btn btn-light" id="cancelStudent">Cancel</button></div>
-     </form>
-    </div>
-    <div class="panel">
-     <div class="toolbar"><input id="studentSearch" placeholder="Search registration number or programme..."><button class="btn btn-light" id="refreshStudents">Refresh</button></div>
-     <div class="table-wrap"><table><thead><tr><th>Registration No.</th><th>Programme</th><th>Academic Year</th><th>Email</th><th>Status</th></tr></thead><tbody id="studentsTable"><tr><td colspan="5" class="empty">Loading student records...</td></tr></tbody></table></div>
-    </div>
-   </section>
-
-   <section id="resultsPage" class="hidden">
-    <div class="page-title">
-     <div><h1>Results Management</h1><p>Enter and review student examination results</p></div>
-    </div>
-    <div class="notice">Coursework is marked out of 40 and the examination out of 60. The current automatic grade bands in the backend must be verified against the applicable UVTAB programme regulations before official publication.</div>
-    <div class="panel">
-     <h3>Enter Student Results</h3>
-     <form id="resultForm">
-      <div class="form-grid">
-       <div class="field"><label>REGISTRATION NUMBER *</label><input name="registration_number" required></div>
-       <div class="field"><label>ACADEMIC YEAR *</label><input name="academic_year" required placeholder="2026/2027"></div>
-       <div class="field"><label>SEMESTER *</label><input name="semester" required placeholder="Semester One"></div>
-       <div class="field"><label>COURSE UNIT *</label><input name="course_unit" required></div>
-       <div class="field"><label>COURSEWORK (0–40) *</label><input name="coursework" type="number" min="0" max="40" step="0.01" required></div>
-       <div class="field"><label>EXAMINATION (0–60) *</label><input name="examination" type="number" min="0" max="60" step="0.01" required></div>
-      </div>
-      <div id="resultPreview" style="font-size:13px;margin:8px 0 16px;color:#183b70">Total: — | Grade: —</div>
-      <button class="btn btn-primary">Save Result</button>
-     </form>
-    </div>
-    <div class="panel">
-     <div class="toolbar"><input id="resultSearch" placeholder="Search registration number or course unit..."><button class="btn btn-light" id="refreshResults">Refresh</button></div>
-     <div class="table-wrap"><table><thead><tr><th>Registration No.</th><th>Academic Year</th><th>Semester</th><th>Course Unit</th><th>Total</th><th>Grade</th><th>Status</th></tr></thead><tbody id="resultsTable"><tr><td colspan="7" class="empty">Loading results...</td></tr></tbody></table></div>
-    </div>
-   </section>
-
-   <section id="feesPage" class="hidden">
-    <div class="page-title"><div><h1>Fees Management</h1><p>Financial records and fee balances</p></div></div>
-    <div class="panel"><h3>Fees Records</h3><div class="table-wrap"><table><thead><tr><th>Registration No.</th><th>Record</th><th>Date</th></tr></thead><tbody id="feesTable"><tr><td colspan="3" class="empty">Loading fees...</td></tr></tbody></table></div></div>
-    <div class="notice">Fee recording and payment processing will be enabled after the actual Fees collection attributes and payment workflow have been connected.</div>
-   </section>
-
-   <section id="reportsPage" class="hidden">
-    <div class="page-title"><div><h1>Academic Reports</h1><p>Results and student academic records</p></div></div>
-    <div class="panel"><h3>Results Overview</h3><p id="reportSummary" style="font-size:13px;color:#718096">Load results to view the academic records summary.</p><button class="btn btn-primary" id="loadReports">Generate Summary</button></div>
-    <div class="notice">Official transcript and marks ledger generation, including credit-unit weighting, cumulative GPA and publication verification, will be connected after the academic data structure has been confirmed.</div>
-   </section>
-
-   <section id="settingsPage" class="hidden">
-    <div class="page-title"><div><h1>System Information</h1><p>Institutional system details</p></div></div>
-    <div class="panel">
-     <h3>Institution Profile</h3>
-     <p><strong>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</strong></p>
-     <p style="font-size:13px;color:#718096">Academic Administration System · Results Management</p>
-     <p style="font-size:13px">Backend: <span id="backendStatus">Not tested</span></p>
-     <button class="btn btn-light" id="testBackend">Test Backend</button>
-    </div>
-   </section>
-
-   <div id="appMessage" class="message"></div>
-  </div>
- </main>
+<section id="dashboard" class="page">
+<h2>Administrator Dashboard</h2>
+<div class="cards">
+<div class="card">Total Students<strong id="totalStudents">0</strong></div>
+<div class="card">Fee Records<strong id="totalFees">0</strong></div>
+<div class="card">Results Records<strong id="totalResults">0</strong></div>
+<div class="card">Fees Collected<strong id="collected">UGX 0</strong></div>
+<div class="card">Outstanding Balances<strong id="outstanding">UGX 0</strong></div>
+</div>
+<div class="panel">
+<h3>System status</h3>
+<p id="systemStatus">Connecting to database...</p>
+<button onclick="refreshAll()">Refresh Dashboard</button>
+</div>
 </section>
+
+<section id="students" class="page hidden">
+<h2>Student Management</h2>
+<div class="panel">
+<h3 id="studentFormTitle">Register Student</h3>
+<form id="studentForm">
+<input type="hidden" name="rowId">
+<div class="grid">
+<input name="registration_number" placeholder="Registration Number" required>
+<input name="full_name" placeholder="Full Name" required>
+<input name="programme" placeholder="Programme">
+<input name="award" placeholder="Award">
+<input name="academic_year" placeholder="Academic Year">
+<input name="semester" placeholder="Semester">
+<input name="phone" placeholder="Phone">
+<input name="email" type="email" placeholder="Email">
+<input name="date_of_birth" placeholder="Date of Birth">
+<input name="gender" placeholder="Gender">
+<input name="nationality" placeholder="Nationality">
+<input name="national_id" placeholder="National ID">
+<input name="account_status" placeholder="Account Status">
+<input name="results" placeholder="Results">
+<input name="fees" placeholder="Fees">
+<input name="photo_file_id" placeholder="Photo File ID">
+</div>
+<button type="submit">Save Student</button>
+<button type="button" class="secondary" onclick="resetForm('studentForm')">Clear</button>
+</form>
+</div>
+<div class="panel">
+<h3>Registered Students</h3>
+<input id="studentSearch" placeholder="Search students..." oninput="renderStudents()">
+<div class="tablewrap"><table>
+<thead><tr><th>Registration</th><th>Name</th><th>Programme</th><th>Year</th><th>Phone</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="studentRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="fees" class="page hidden">
+<h2>Fees Management</h2>
+<div class="panel">
+<h3 id="feeFormTitle">Record Fee Payment</h3>
+<form id="feeForm">
+<input type="hidden" name="rowId">
+<div class="grid">
+<input name="registration_number" placeholder="Registration Number" required>
+<input name="student_name" placeholder="Student Name">
+<input name="fee_amount" placeholder="Total Fee Amount">
+<input name="amount_paid" placeholder="Amount Paid">
+<input name="transaction_date" placeholder="Transaction Date">
+<input name="details" placeholder="Payment Details / Reference">
+<input name="debit" placeholder="Debit">
+<input name="credit" placeholder="Credit">
+<input name="balance" placeholder="Outstanding Balance">
+<input name="student_photos" placeholder="Student Photo Reference">
+</div>
+<button type="submit">Save Fee Record</button>
+<button type="button" class="secondary" onclick="resetForm('feeForm')">Clear</button>
+</form>
+</div>
+<div class="panel">
+<h3>Fee Records</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Registration</th><th>Student</th><th>Total Fees</th><th>Paid</th><th>Balance</th><th>Date</th><th>Actions</th></tr></thead>
+<tbody id="feeRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="results" class="page hidden">
+<h2>Results Management</h2>
+<div class="panel">
+<h3 id="resultFormTitle">Enter Student Results</h3>
+<form id="resultForm">
+<input type="hidden" name="rowId">
+<div class="grid">
+<input name="registration_number" placeholder="Registration Number" required>
+<input name="academic_year" placeholder="Academic Year">
+<input name="semester" placeholder="Semester">
+<input name="course_unit_code" placeholder="Course Unit Code" required>
+<input name="course_unit_name" placeholder="Course Unit Name">
+<input name="class" placeholder="Class">
+<input name="marks" type="number" step="any" placeholder="Marks">
+<input name="grade" placeholder="Grade">
+<input name="credit_units" type="number" placeholder="Credit Units">
+<input name="cu" type="number" placeholder="CU">
+<input name="gpa" type="number" step="any" placeholder="GPA">
+<input name="cgpa" type="number" step="any" placeholder="CGPA">
+<input name="result_status" placeholder="Result Status">
+<input name="publication_status" placeholder="Publication Status">
+</div>
+<button type="submit">Save Results</button>
+<button type="button" class="secondary" onclick="resetForm('resultForm')">Clear</button>
+</form>
+</div>
+<div class="panel">
+<h3>Student Results</h3>
+<div class="tablewrap"><table>
+<thead><tr><th>Registration</th><th>Unit Code</th><th>Unit Name</th><th>Marks</th><th>Grade</th><th>GPA</th><th>CGPA</th><th>Actions</th></tr></thead>
+<tbody id="resultRows"></tbody>
+</table></div>
+</div>
+</section>
+
+<section id="reports" class="page hidden">
+<h2>Academic Reports</h2>
+<div class="panel">
+<h3>Student Report</h3>
+<p>Registered students: <strong id="reportStudents">0</strong></p>
+<button onclick="printReport('students')">Print Student Report</button>
+</div>
+<div class="panel">
+<h3>Financial Report</h3>
+<p>Total fee records: <strong id="reportFees">0</strong></p>
+<p>Total collected: <strong id="reportCollected">UGX 0</strong></p>
+<p>Outstanding balance: <strong id="reportBalance">UGX 0</strong></p>
+<button onclick="printReport('fees')">Print Financial Report</button>
+</div>
+<div class="panel">
+<h3>Results Report</h3>
+<p>Total results records: <strong id="reportResults">0</strong></p>
+<button onclick="printReport('results')">Print Results Report</button>
+</div>
+</section>
+</main>
+</div>
 
 <script>
-/* UMCAT CONNECTION SETTINGS */
-const CONFIG = {
-  APPWRITE_ENDPOINT: "https://fra.cloud.appwrite.io/v1",
-  PROJECT_ID: "6b1d3fcb003bd5301f47",
-  FUNCTION_URL: "https://starter-function-h1pi.fra.appwrite.run"
-};
+const {Client,Account,TablesDB,ID} = Appwrite;
 
-const { Client, Account } = Appwrite;
 const client = new Client()
-  .setEndpoint(CONFIG.APPWRITE_ENDPOINT)
-  .setProject(CONFIG.PROJECT_ID);
+ .setEndpoint("https://fra.cloud.appwrite.io/v1")
+ .setProject("6b1d3fcb003bd5301f47");
 
 const account = new Account(client);
-let currentUser = null;
-let students = [];
-let results = [];
-let fees = [];
+const db = new TablesDB(client);
 
-const $ = id => document.getElementById(id);
+const DATABASE = "tablesdb";
+const TABLES = {
+ students:"6b1d410a00129f615a27",
+ fees:"6b1d45fd003461fc704a",
+ results:"6b1d48ac00126d2a64c3"
+};
 
-function message(id, text, isError=true) {
-  $(id).textContent = text;
-  $(id).style.color = isError ? "#b42332" : "#17643a";
+let students=[], fees=[], results=[];
+
+function message(text,error=false){
+ const box=document.getElementById("message");
+ box.textContent=text;
+ box.style.background=error?"#fee2e2":"#dcfce7";
+ box.style.color=error?"#991b1b":"#166534";
+ box.classList.remove("hidden");
 }
 
-async function api(path, method="GET", data=null) {
-  const jwtResponse = await account.createJWT();
-  const headers = {
-    "Content-Type":"application/json",
-    "X-Appwrite-User-JWT":jwtResponse.jwt
-  };
+function loginMessage(text){
+ document.getElementById("loginMessage").textContent=text;
+}
 
-  const response = await fetch(CONFIG.FUNCTION_URL + path, {
-    method,
-    headers,
-    body: data ? JSON.stringify(data) : undefined
+document.getElementById("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ loginMessage("Signing in...");
+ try{
+  await account.createEmailPasswordSession(
+   document.getElementById("email").value,
+   document.getElementById("password").value
+  );
+  await openPortal();
+ }catch(err){loginMessage("Login failed: "+err.message);}
+});
+
+async function openPortal(){
+ document.getElementById("login").classList.add("hidden");
+ document.getElementById("portal").classList.remove("hidden");
+ await refreshAll();
+}
+
+async function loadTable(name){
+ const response=await db.listRows({
+  databaseId:DATABASE,
+  tableId:TABLES[name],
+  total:true
+ });
+ return response.rows || [];
+}
+
+async function refreshAll(){
+ try{
+  document.getElementById("systemStatus").textContent="Loading database records...";
+  students=await loadTable("students");
+  fees=await loadTable("fees");
+  results=await loadTable("results");
+  renderStudents();
+  renderFees();
+  renderResults();
+  updateDashboard();
+  document.getElementById("systemStatus").textContent="Connected. All three tables loaded successfully.";
+ }catch(err){
+  document.getElementById("systemStatus").textContent="Database error: "+err.message;
+  message("Could not load records. Check Appwrite table permissions. "+err.message,true);
+ }
+}
+
+function money(value){
+ return "UGX "+Number(value||0).toLocaleString("en-US");
+}
+
+function updateDashboard(){
+ const collected=fees.reduce((sum,r)=>sum+Number(r.amount_paid||0),0);
+ const outstanding=fees.reduce((sum,r)=>sum+Number(r.balance||0),0);
+ document.getElementById("totalStudents").textContent=students.length;
+ document.getElementById("totalFees").textContent=fees.length;
+ document.getElementById("totalResults").textContent=results.length;
+ document.getElementById("collected").textContent=money(collected);
+ document.getElementById("outstanding").textContent=money(outstanding);
+ document.getElementById("reportStudents").textContent=students.length;
+ document.getElementById("reportFees").textContent=fees.length;
+ document.getElementById("reportResults").textContent=results.length;
+ document.getElementById("reportCollected").textContent=money(collected);
+ document.getElementById("reportBalance").textContent=money(outstanding);
+}
+
+function safe(value){
+ return String(value??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
+}
+
+function renderStudents(){
+ const q=document.getElementById("studentSearch").value.toLowerCase();
+ const filtered=students.filter(s=>
+  [s.registration_number,s.full_name,s.programme,s.phone]
+  .some(v=>String(v||"").toLowerCase().includes(q))
+ );
+ document.getElementById("studentRows").innerHTML=filtered.map(s=>`
+ <tr>
+ <td>${safe(s.registration_number)}</td>
+ <td>${safe(s.full_name)}</td>
+ <td>${safe(s.programme)}</td>
+ <td>${safe(s.academic_year)}</td>
+ <td>${safe(s.phone)}</td>
+ <td>${safe(s.account_status)}</td>
+ <td><button onclick="editRecord('students','${s.$id}')">Edit</button>
+ <button class="danger" onclick="deleteRecord('students','${s.$id}')">Delete</button></td>
+ </tr>`).join("");
+}
+
+function renderFees(){
+ document.getElementById("feeRows").innerHTML=fees.map(f=>`
+ <tr>
+ <td>${safe(f.registration_number)}</td>
+ <td>${safe(f.student_name)}</td>
+ <td>${safe(f.fee_amount)}</td>
+ <td>${safe(f.amount_paid)}</td>
+ <td>${safe(f.balance)}</td>
+ <td>${safe(f.transaction_date)}</td>
+ <td><button onclick="editRecord('fees','${f.$id}')">Edit</button>
+ <button class="danger" onclick="deleteRecord('fees','${f.$id}')">Delete</button></td>
+ </tr>`).join("");
+}
+
+function renderResults(){
+ document.getElementById("resultRows").innerHTML=results.map(r=>`
+ <tr>
+ <td>${safe(r.registration_number)}</td>
+ <td>${safe(r.course_unit_code)}</td>
+ <td>${safe(r.course_unit_name)}</td>
+ <td>${safe(r.marks)}</td>
+ <td>${safe(r.grade)}</td>
+ <td>${safe(r.gpa)}</td>
+ <td>${safe(r.cgpa)}</td>
+ <td><button onclick="editRecord('results','${r.$id}')">Edit</button>
+ <button class="danger" onclick="deleteRecord('results','${r.$id}')">Delete</button></td>
+ </tr>`).join("");
+}
+
+function fields(form){
+ return [...form.elements].filter(el=>el.name && el.name!=="rowId");
+}
+
+function formData(form,type){
+ const data={};
+ fields(form).forEach(el=>{
+  let value=el.value.trim();
+  if(type==="results" && ["marks","gpa","cgpa"].includes(el.name)){
+   value=value===""?0:Number(value);
+  }
+  if(type==="results" && ["credit_units","cu"].includes(el.name)){
+   value=value===""?0:parseInt(value,10);
+  }
+  data[el.name]=value;
+ });
+ return data;
+}
+
+async function saveRecord(type,form){
+ const name=type;
+ const rowId=form.elements.rowId.value;
+ const data=formData(form,type);
+ try{
+  if(rowId){
+   await db.updateRow({
+    databaseId:DATABASE,
+    tableId:TABLES[name],
+    rowId,
+    data
+   });
+  }else{
+   await db.createRow({
+    databaseId:DATABASE,
+    tableId:TABLES[name],
+    rowId:ID.unique(),
+    data
+   });
+  }
+  resetForm(form.id);
+  await refreshAll();
+  message(type.toUpperCase()+" record saved successfully.");
+ }catch(err){
+  message("Save failed: "+err.message,true);
+ }
+}
+
+document.getElementById("studentForm").addEventListener("submit",e=>{
+ e.preventDefault();saveRecord("students",e.target);
+});
+document.getElementById("feeForm").addEventListener("submit",e=>{
+ e.preventDefault();saveRecord("fees",e.target);
+});
+document.getElementById("resultForm").addEventListener("submit",e=>{
+ e.preventDefault();saveRecord("results",e.target);
+});
+
+function resetForm(id){
+ const form=document.getElementById(id);
+ form.reset();
+ form.elements.rowId.value="";
+ const titles={
+  studentForm:"Register Student",
+  feeForm:"Record Fee Payment",
+  resultForm:"Enter Student Results"
+ };
+ document.getElementById(id.replace("Form","FormTitle")).textContent=titles[id];
+}
+
+function editRecord(type,id){
+ const collection=type==="students"?students:type==="fees"?fees:results;
+ const record=collection.find(r=>r.$id===id);
+ if(!record)return;
+ const form=document.getElementById(
+  type==="students"?"studentForm":type==="fees"?"feeForm":"resultForm"
+ );
+ form.elements.rowId.value=record.$id;
+ fields(form).forEach(el=>{
+  el.value=record[el.name]??"";
+ });
+ document.getElementById(form.id.replace("Form","FormTitle")).textContent="Edit Record";
+ showPage(type);
+ form.scrollIntoView({behavior:"smooth"});
+}
+
+async function deleteRecord(type,id){
+ if(!confirm("Are you sure you want to permanently delete this record?"))return;
+ try{
+  await db.deleteRow({
+   databaseId:DATABASE,
+   tableId:TABLES[type],
+   rowId:id
   });
-
-  let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw new Error("Backend returned an invalid response.");
-  }
-
-  if (!response.ok || !result.success) {
-    throw new Error(result.message || "Request failed.");
-  }
-  return result;
+  await refreshAll();
+  message("Record deleted successfully.");
+ }catch(err){message("Delete failed: "+err.message,true);}
 }
 
-async function login(email,password) {
-  return account.createEmailPasswordSession(email,password);
+function showPage(page){
+ document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
+ document.getElementById(page).classList.remove("hidden");
+ document.querySelectorAll("nav button[data-page]").forEach(b=>{
+  b.classList.toggle("active",b.dataset.page===page);
+ });
 }
 
-$("loginForm").addEventListener("submit", async e => {
-  e.preventDefault();
-  const button = $("loginButton");
-  button.disabled = true;
-  button.textContent = "SIGNING IN...";
-  message("loginMessage","");
-
-  try {
-    await login($("email").value.trim(),$("password").value);
-    currentUser = await account.get();
-    await api("/health");
-    showApplication();
-  } catch(err) {
-    message("loginMessage",err.message || "Login failed. Check your credentials and Appwrite configuration.");
-    try { await account.deleteSession("current"); } catch {}
-  } finally {
-    button.disabled = false;
-    button.textContent = "SIGN IN";
-  }
+document.querySelectorAll("nav button[data-page]").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
 });
 
-function showApplication() {
-  $("loginPage").classList.add("hidden");
-  $("application").classList.remove("hidden");
-  $("userEmail").textContent = currentUser.email;
-  openPage("overview");
-  refreshAll();
-}
-
-async function restoreSession() {
-  try {
-    currentUser = await account.get();
-    await api("/health");
-    showApplication();
-  } catch {}
-}
-restoreSession();
-
-$("logoutButton").addEventListener("click", async () => {
-  try { await account.deleteSession("current"); } catch {}
-  location.reload();
+document.getElementById("logout").addEventListener("click",async()=>{
+ try{await account.deleteSession("current");}catch(e){}
+ location.reload();
 });
 
-$("menuButton").addEventListener("click", () => {
-  $("sidebar").classList.toggle("open");
-});
-
-document.querySelectorAll(".nav-btn[data-page]").forEach(btn => {
-  btn.addEventListener("click", () => openPage(btn.dataset.page));
-});
-
-function openPage(page) {
-  document.querySelectorAll(".content > section").forEach(s => s.classList.add("hidden"));
-  $(page+"Page").classList.remove("hidden");
-  document.querySelectorAll(".nav-btn[data-page]").forEach(b => b.classList.toggle("active",b.dataset.page===page));
-  $("sidebar").classList.remove("open");
+function printReport(type){
+ const data=type==="students"?students:type==="fees"?fees:results;
+ const win=window.open("","","width=900,height=700");
+ if(!win){message("Allow pop-ups to print reports.",true);return;}
+ win.document.write("<html><head><title>UMCAT Report</title></head><body>");
+ win.document.write("<h2>UMCAT SCHOOL OF JOURNALISM AND MASS COMMUNICATION</h2>");
+ win.document.write("<h3>"+type.toUpperCase()+" REPORT</h3>");
+ win.document.write("<pre>"+safe(JSON.stringify(data,null,2))+"</pre>");
+ win.document.write("</body></html>");
+ win.document.close();
+ win.print();
 }
 
-async function refreshAll() {
-  await Promise.allSettled([loadStudents(),loadResults(),loadFees()]);
-}
-
-async function loadStudents() {
-  $("studentsTable").innerHTML = '<tr><td colspan="5" class="empty">Loading...</td></tr>';
-  try {
-    const data = await api("/admin/students");
-    students = data.students || [];
-    $("studentCount").textContent = data.total ?? students.length;
-    renderStudents();
-  } catch(err) {
-    $("studentsTable").innerHTML = '<tr><td colspan="5" class="empty">Could not load students: '+escapeHTML(err.message)+'</td></tr>';
-  }
-}
-
-function renderStudents() {
-  const q = $("studentSearch").value.toLowerCase();
-  const rows = students.filter(s =>
-    String(s.registration_number || "").toLowerCase().includes(q) ||
-    String(s.programme || "").toLowerCase().includes(q)
-  );
-
-  $("studentsTable").innerHTML = rows.length ? rows.map(s => `
-    <tr>
-      <td><strong>${escapeHTML(s.registration_number)}</strong></td>
-      <td>${escapeHTML(s.programme)}</td>
-      <td>${escapeHTML(s.academic_year || "—")}</td>
-      <td>${escapeHTML(s.email || "—")}</td>
-      <td><span class="status ${s.account_status==="active"?"active":""}">${escapeHTML(s.account_status || "Registered")}</span></td>
-    </tr>`).join("") :
-    '<tr><td colspan="5" class="empty">No matching student records.</td></tr>';
-}
-
-$("studentSearch").addEventListener("input",renderStudents);
-$("refreshStudents").addEventListener("click",loadStudents);
-$("showStudentForm").addEventListener("click",()=>$("studentFormPanel").classList.toggle("hidden"));
-$("cancelStudent").addEventListener("click",()=>$("studentFormPanel").classList.add("hidden"));
-
-$("studentForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form = Object.fromEntries(new FormData(e.target).entries());
-  try {
-    const result = await api("/admin/students","POST",form);
-    message("appMessage",result.message,false);
-    e.target.reset();
-    $("studentFormPanel").classList.add("hidden");
-    await loadStudents();
-  } catch(err) {
-    message("appMessage",err.message);
-  }
-});
-
-async function loadResults() {
-  $("resultsTable").innerHTML = '<tr><td colspan="7" class="empty">Loading...</td></tr>';
-  try {
-    const data = await api("/admin/results");
-    results = data.results || [];
-    $("resultCount").textContent = data.total ?? results.length;
-    $("pendingCount").textContent = results.filter(r=>r.publication_status!=="published").length;
-    renderResults();
-  } catch(err) {
-    $("resultsTable").innerHTML = '<tr><td colspan="7" class="empty">Could not load results: '+escapeHTML(err.message)+'</td></tr>';
-  }
-}
-
-function renderResults() {
-  const q = $("resultSearch").value.toLowerCase();
-  const rows = results.filter(r =>
-    String(r.registration_number || "").toLowerCase().includes(q) ||
-    String(r.course_unit || "").toLowerCase().includes(q)
-  );
-  $("resultsTable").innerHTML = rows.length ? rows.map(r=>`
-   <tr>
-    <td><strong>${escapeHTML(r.registration_number)}</strong></td>
-    <td>${escapeHTML(r.academic_year)}</td>
-    <td>${escapeHTML(r.semester)}</td>
-    <td>${escapeHTML(r.course_unit)}</td>
-    <td>${escapeHTML(r.total)}</td>
-    <td>${escapeHTML(r.grade)}</td>
-    <td><span class="status ${r.publication_status==="published"?"published":"unpublished"}">${escapeHTML(r.publication_status || "unpublished")}</span></td>
-   </tr>`).join("") :
-   '<tr><td colspan="7" class="empty">No matching results.</td></tr>';
-}
-
-$("resultSearch").addEventListener("input",renderResults);
-$("refreshResults").addEventListener("click",loadResults);
-
-function previewResult() {
-  const c = Number($("resultForm").elements.coursework.value);
-  const x = Number($("resultForm").elements.examination.value);
-  const valid = $("resultForm").elements.coursework.value!=="" &&
-                $("resultForm").elements.examination.value!=="";
-  const total = c+x;
-  const grade = total>=80?"A":total>=75?"B+":total>=70?"B":total>=65?"C+":total>=60?"C":total>=55?"D+":total>=50?"D":"F";
-  $("resultPreview").textContent = valid ? `Total: ${total} / 100 | Indicative grade: ${grade}` : "Total: — | Grade: —";
-}
-$("resultForm").elements.coursework.addEventListener("input",previewResult);
-$("resultForm").elements.examination.addEventListener("input",previewResult);
-
-$("resultForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const form = Object.fromEntries(new FormData(e.target).entries());
-  form.coursework = Number(form.coursework);
-  form.examination = Number(form.examination);
-  try {
-    const result = await api("/admin/results","POST",form);
-    message("appMessage",result.message,false);
-    e.target.reset();
-    previewResult();
-    await loadResults();
-  } catch(err) {
-    message("appMessage",err.message);
-  }
-});
-
-async function loadFees() {
-  $("feesTable").innerHTML = '<tr><td colspan="3" class="empty">Loading...</td></tr>';
-  try {
-    const data = await api("/admin/fees");
-    fees = data.fees || [];
-    $("feesCount").textContent = data.total ?? fees.length;
-    $("feesTable").innerHTML = fees.length ? fees.map(f=>`
-      <tr>
-       <td>${escapeHTML(f.registration_number || "—")}</td>
-       <td>${escapeHTML(f.$id || "Fee record")}</td>
-       <td>${escapeHTML(f.$createdAt || "—")}</td>
-      </tr>`).join("") :
-      '<tr><td colspan="3" class="empty">No fee records found.</td></tr>';
-  } catch(err) {
-    $("feesTable").innerHTML = '<tr><td colspan="3" class="empty">'+escapeHTML(err.message)+'</td></tr>';
-  }
-}
-
-$("loadReports").addEventListener("click",()=>{
-  $("reportSummary").textContent =
-    `There are ${students.length} loaded student records and ${results.length} loaded results. ${results.filter(r=>r.publication_status==="published").length} results are marked as published.`;
-});
-
-$("testBackend").addEventListener("click",async()=>{
-  try {
-    const result = await api("/health");
-    $("backendStatus").textContent = result.status + " · Version " + result.version;
-  } catch(err) {
-    $("backendStatus").textContent = "Connection failed: " + err.message;
-  }
-});
-
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  }[c]));
-}
+(async()=>{
+ try{
+  await account.get();
+  await openPortal();
+ }catch(e){
+  document.getElementById("login").classList.remove("hidden");
+ }
+})();
 </script>
 </body>
 </html>
